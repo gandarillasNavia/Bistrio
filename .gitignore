@@ -1,0 +1,37 @@
+*.iml
+.kotlin
+.gradle
+**/build/
+xcuserdata
+!src/**/build/
+local.properties
+.idea
+.DS_Store
+captures
+.externalNativeBuild
+.cxx
+*.xcodeproj/*
+!*.xcodeproj/project.pbxproj
+!*.xcodeproj/xcshareddata/
+!*.xcodeproj/project.xcworkspace/
+!*.xcworkspace/contents.xcworkspacedata
+**/xcshareddata/WorkspaceSettings.xcsettings
+node_modules/
+
+# Secretos y configuración privada (nunca versionar)
+google-services.json
+GoogleService-Info.plist
+*.jks
+*.keystore
+.env
+functions/node_modules/
+functions/lib/
+
+# Firebase CLI y emulador
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+# Claves de Apple (APNs) y credenciales de servicio
+*.p8
+*-service-account*.json

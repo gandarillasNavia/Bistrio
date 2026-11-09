@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Español (idioma por defecto). Desde HU-13 este archivo lo genera Localise.biz. -->
+<resources>
+    <string name="app_name">Bistrio</string>
+    <string name="inicio_plataforma">Proyecto base funcionando en %1$s</string>
+</resources>

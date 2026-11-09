@@ -1,0 +1,8 @@
+TEAM_ID=
+
+PRODUCT_NAME=Bistrio
+// Debe coincidir exactamente con el bundle ID registrado en Firebase (HU-05).
+PRODUCT_BUNDLE_IDENTIFIER=com.bistrio.app
+
+CURRENT_PROJECT_VERSION=1
+MARKETING_VERSION=0.1.0
