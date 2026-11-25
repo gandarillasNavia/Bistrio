@@ -15,22 +15,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.bistrio.app.debug.pingFirestore
+import com.bistrio.app.resources.firestore_prueba
 import com.bistrio.app.resources.Res
 import com.bistrio.app.resources.app_name
 import com.bistrio.app.resources.inicio_plataforma
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * Raíz de la interfaz compartida (Android e iOS).
- * HU-01: pantalla inicial vacía. Luego se reemplaza por el tema del sistema de diseño (HU-12)
- * y la navegación por rol (HU-14).
- */
+
 @Composable
 @Preview
 fun App() {
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
             val plataforma = remember { getPlatform().name }
+            var firestore by remember { mutableStateOf("…") }
+            LaunchedEffect(Unit) { firestore = pingFirestore() }
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -47,6 +51,11 @@ fun App() {
                 Text(
                     text = stringResource(Res.string.inicio_plataforma, plataforma),
                     style = MaterialTheme.typography.bodyLarge,
+                    textAlign = TextAlign.Center
+                )
+                Text(
+                    text = stringResource(Res.string.firestore_prueba, firestore),
+                    style = MaterialTheme.typography.bodyMedium,
                     textAlign = TextAlign.Center
                 )
             }

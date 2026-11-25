@@ -3,4 +3,5 @@
 <resources>
     <string name="app_name">Bistrio</string>
     <string name="inicio_plataforma">Base project running on %1$s</string>
+    <string name="firestore_prueba">Firestore: %1$s</string>
 </resources>
