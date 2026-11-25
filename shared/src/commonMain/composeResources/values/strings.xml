@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Español (idioma por defecto). Desde HU-13 este archivo lo genera Localise.biz. -->
 <resources>
     <string name="app_name">Bistrio</string>
     <string name="inicio_plataforma">Proyecto base funcionando en %1$s</string>
@@ -10,4 +9,5 @@
     <string name="login_error_campos">Completa el correo y la contraseña</string>
     <string name="login_error_credenciales">Correo o contraseña incorrectos</string>
     <string name="login_error_no_disponible">El inicio de sesión aún no está disponible</string>
+    <string name="firestore_prueba">Firestore: %1$s</string>
 </resources>

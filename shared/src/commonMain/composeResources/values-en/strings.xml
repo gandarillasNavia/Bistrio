@@ -10,4 +10,5 @@
     <string name="login_error_campos">Enter your email and password</string>
     <string name="login_error_credenciales">Wrong email or password</string>
     <string name="login_error_no_disponible">Sign-in is not available yet</string>
+    <string name="firestore_prueba">Firestore: %1$s</string>
 </resources>

@@ -1,7 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-// HU-01: proyecto base. Solo Compose y ciclo de vida.
-// Las demás dependencias del catálogo (Koin, Firebase, Room, Ktor, Detekt…) se agregan con su HU.
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.androidMultiplatformLibrary)
@@ -49,6 +47,8 @@ kotlin {
             implementation(libs.koin.core)
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)
+            implementation(libs.firebase.app)
+            implementation(libs.firebase.firestore)
         }
         androidMain.dependencies {
             implementation(libs.compose.uiToolingPreview)

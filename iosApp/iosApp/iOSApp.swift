@@ -1,9 +1,13 @@
 import SwiftUI
+import FirebaseCore
 import Shared
 
 @main
 struct iOSApp: App {
-    init() { KoinModules_iosKt.doInitKoinIos() }
+    init() {
+        FirebaseApp.configure()
+        KoinModules_iosKt.doInitKoinIos()
+    }
 
     var body: some Scene {
         WindowGroup {
