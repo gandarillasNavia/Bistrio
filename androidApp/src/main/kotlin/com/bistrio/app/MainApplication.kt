@@ -1,9 +1,11 @@
 package com.bistrio.app
 
 import android.app.Application
+import com.bistrio.app.di.initKoinAndroid
 
-/**
- * Punto de arranque de la app Android.
- * Aquí se inicializarán Koin (HU-03) y el canal de notificaciones (HU-16).
- */
-class MainApplication : Application()
+class MainApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        initKoinAndroid(this)
+    }
+}

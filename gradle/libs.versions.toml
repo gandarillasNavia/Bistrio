@@ -21,6 +21,7 @@ navigationCompose = "2.9.2"
 room3 = "3.1.0-alpha01"
 sqlite = "2.7.1"
 workRuntimeKtx = "2.11.0"
+coroutines = "1.10.2"
 
 [libraries]
 # --- Firebase nativo (solo modulo androidApp; sin version: la da la BoM) ---
@@ -74,6 +75,7 @@ compose-uiToolingPreview = { module = "org.jetbrains.compose.ui:ui-tooling-previ
 
 # --- Pruebas ---
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
