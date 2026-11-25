@@ -2,5 +2,12 @@
 <resources>
     <string name="app_name">Bistrio</string>
     <string name="inicio_plataforma">Proyecto base funcionando en %1$s</string>
+    <string name="login_titulo">Iniciar sesión</string>
+    <string name="login_email">Correo electrónico</string>
+    <string name="login_password">Contraseña</string>
+    <string name="login_entrar">Entrar</string>
+    <string name="login_error_campos">Completa el correo y la contraseña</string>
+    <string name="login_error_credenciales">Correo o contraseña incorrectos</string>
+    <string name="login_error_no_disponible">El inicio de sesión aún no está disponible</string>
     <string name="firestore_prueba">Firestore: %1$s</string>
 </resources>

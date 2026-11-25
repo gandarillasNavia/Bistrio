@@ -3,5 +3,12 @@
 <resources>
     <string name="app_name">Bistrio</string>
     <string name="inicio_plataforma">Base project running on %1$s</string>
+    <string name="login_titulo">Sign in</string>
+    <string name="login_email">Email</string>
+    <string name="login_password">Password</string>
+    <string name="login_entrar">Sign in</string>
+    <string name="login_error_campos">Enter your email and password</string>
+    <string name="login_error_credenciales">Wrong email or password</string>
+    <string name="login_error_no_disponible">Sign-in is not available yet</string>
     <string name="firestore_prueba">Firestore: %1$s</string>
 </resources>
