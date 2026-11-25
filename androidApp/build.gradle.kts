@@ -1,15 +1,14 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-// HU-01: aplicación Android mínima. El plugin google-services y Firebase se agregan en HU-05,
-// cuando exista androidApp/google-services.json (sin ese archivo el plugin hace fallar la compilación).
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.googleServices)
 }
 
 kotlin {
     compilerOptions {
-        jvmTarget = JvmTarget.JVM_11
+        jvmTarget = JvmTarget.JVM_17
     }
 }
 
@@ -54,8 +53,8 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures {
         compose = true
