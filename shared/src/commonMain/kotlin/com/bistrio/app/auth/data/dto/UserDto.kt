@@ -8,6 +8,7 @@ data class UserDto(
     val name: String,
     val role: String,
     val active: Boolean,
+    val phone: String? = null,
     override val createdAt: Long,
     override val createdBy: String,
     override val lastModifiedAt: Long,

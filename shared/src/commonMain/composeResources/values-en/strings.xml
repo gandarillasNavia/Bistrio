@@ -17,4 +17,23 @@
     <string name="home_admin_extra">Includes the partner options</string>
     <string name="home_sign_out">Sign out</string>
     <string name="login_error_no_role">Your account has no assigned role</string>
+    <string name="login_create_account">Create account</string>
+    <string name="login_guest">Continue as guest</string>
+    <string name="register_title">Create account</string>
+    <string name="register_name">Name</string>
+    <string name="register_phone">Phone (mobile)</string>
+    <string name="register_email">Email</string>
+    <string name="register_password">Password</string>
+    <string name="register_confirm_password">Repeat password</string>
+    <string name="register_submit">Sign up</string>
+    <string name="register_error_name">Enter your name</string>
+    <string name="register_error_phone">Enter a valid 8-digit mobile number (starting with 6 or 7)</string>
+    <string name="register_error_email">Enter a valid email</string>
+    <string name="register_error_weak_password">The password must have at least 8 characters</string>
+    <string name="register_error_mismatch">The passwords do not match</string>
+    <string name="register_error_email_in_use">That email already has an account</string>
+    <string name="register_error_unavailable">We could not create the account. Check your connection</string>
+    <string name="guest_title">Menu</string>
+    <string name="guest_message">You are a guest: you can browse the menu. Sign in or create an account to place orders.</string>
+    <string name="guest_sign_in">Sign in or create an account</string>
 </resources>

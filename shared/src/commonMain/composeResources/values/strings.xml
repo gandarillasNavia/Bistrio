@@ -16,4 +16,23 @@
     <string name="home_admin_extra">Incluye las opciones del socio</string>
     <string name="home_sign_out">Cerrar sesión</string>
     <string name="login_error_no_role">Tu cuenta no tiene un rol asignado</string>
+    <string name="login_create_account">Crear cuenta</string>
+    <string name="login_guest">Continuar como invitado</string>
+    <string name="register_title">Crear cuenta</string>
+    <string name="register_name">Nombre</string>
+    <string name="register_phone">Teléfono (celular)</string>
+    <string name="register_email">Correo electrónico</string>
+    <string name="register_password">Contraseña</string>
+    <string name="register_confirm_password">Repite la contraseña</string>
+    <string name="register_submit">Registrarme</string>
+    <string name="register_error_name">Escribe tu nombre</string>
+    <string name="register_error_phone">Ingresa un celular válido de 8 dígitos (6 o 7 al inicio)</string>
+    <string name="register_error_email">Ingresa un correo válido</string>
+    <string name="register_error_weak_password">La contraseña debe tener al menos 8 caracteres</string>
+    <string name="register_error_mismatch">Las contraseñas no coinciden</string>
+    <string name="register_error_email_in_use">Ese correo ya tiene una cuenta</string>
+    <string name="register_error_unavailable">No pudimos crear la cuenta. Revisa tu conexión</string>
+    <string name="guest_title">Menú</string>
+    <string name="guest_message">Estás como invitado: puedes ver el menú. Para hacer pedidos inicia sesión o crea una cuenta.</string>
+    <string name="guest_sign_in">Iniciar sesión o crear cuenta</string>
 </resources>

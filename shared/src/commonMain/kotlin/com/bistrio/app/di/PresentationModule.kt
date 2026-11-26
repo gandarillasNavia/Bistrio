@@ -1,6 +1,7 @@
 package com.bistrio.app.di
 
 import com.bistrio.app.auth.presentation.viewmodel.LoginViewModel
+import com.bistrio.app.auth.presentation.viewmodel.RegisterViewModel
 import com.bistrio.app.auth.presentation.viewmodel.SplashViewModel
 import com.bistrio.app.home.presentation.viewmodel.HomeViewModel
 import org.koin.core.module.dsl.viewModel
@@ -10,4 +11,5 @@ val presentationModule = module {
     viewModel { LoginViewModel(get()) }
     viewModel { SplashViewModel(get()) }
     viewModel { HomeViewModel(get()) }
+    viewModel { RegisterViewModel(get()) }
 }

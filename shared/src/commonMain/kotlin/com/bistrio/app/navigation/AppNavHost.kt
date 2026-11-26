@@ -8,7 +8,9 @@ import androidx.navigation.compose.rememberNavController
 import com.bistrio.app.auth.domain.model.Role
 import com.bistrio.app.auth.domain.usecase.StartDestination
 import com.bistrio.app.auth.presentation.screen.LoginScreen
+import com.bistrio.app.auth.presentation.screen.RegisterScreen
 import com.bistrio.app.auth.presentation.screen.SplashScreen
+import com.bistrio.app.home.presentation.screen.GuestHomeScreen
 import com.bistrio.app.home.presentation.screen.HomeScreen
 
 @Composable
@@ -21,12 +23,24 @@ fun AppNavHost() {
             })
         }
         composable<NavRoute.Login> {
-            LoginScreen(onSignedIn = {
+            LoginScreen(
+                onSignedIn = {
+                    nav.navigate(NavRoute.Splash) { popUpTo<NavRoute.Login> { inclusive = true } }
+                },
+                onRegister = { nav.navigate(NavRoute.Register) },
+                onGuest = { nav.navigate(NavRoute.GuestHome) }
+            )
+        }
+        composable<NavRoute.Register> {
+            RegisterScreen(onRegistered = {
                 nav.navigate(NavRoute.Splash) { popUpTo<NavRoute.Login> { inclusive = true } }
             })
         }
+        composable<NavRoute.GuestHome> {
+            GuestHomeScreen(onSignIn = { nav.popBackStack(NavRoute.Login, inclusive = false) })
+        }
         composable<NavRoute.CustomerHome> { HomeScreen(Role.CUSTOMER, onSignedOut = { nav.goToLogin() }) }
-        composable<NavRoute.PartnerHome> { HomeScreen(Role.STAFF, onSignedOut = { nav.goToLogin() }) }
+        composable<NavRoute.StaffHome> { HomeScreen(Role.STAFF, onSignedOut = { nav.goToLogin() }) }
         composable<NavRoute.AdminHome> { HomeScreen(Role.ADMIN, onSignedOut = { nav.goToLogin() }) }
     }
 }
@@ -34,7 +48,7 @@ fun AppNavHost() {
 private fun StartDestination.toRoute(): NavRoute = when (this) {
     StartDestination.LOGIN -> NavRoute.Login
     StartDestination.CUSTOMER -> NavRoute.CustomerHome
-    StartDestination.STAFF -> NavRoute.PartnerHome
+    StartDestination.STAFF -> NavRoute.StaffHome
     StartDestination.ADMIN -> NavRoute.AdminHome
 }
 
