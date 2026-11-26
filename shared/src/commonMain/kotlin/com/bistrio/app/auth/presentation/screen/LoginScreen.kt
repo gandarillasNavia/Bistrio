@@ -36,6 +36,7 @@ import com.bistrio.app.resources.login_error_invalid_credentials
 import com.bistrio.app.resources.login_error_unavailable
 import com.bistrio.app.resources.login_password
 import com.bistrio.app.resources.login_title
+import com.bistrio.app.resources.login_error_no_role
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -104,5 +105,6 @@ private fun textoDe(error: LoginError): String = stringResource(
         LoginError.EMPTY_FIELDS -> Res.string.login_error_empty_fields
         LoginError.INVALID_CREDENTIALS -> Res.string.login_error_invalid_credentials
         LoginError.UNAVAILABLE -> Res.string.login_error_unavailable
+        LoginError.NO_ROLE -> Res.string.login_error_no_role
     }
 )

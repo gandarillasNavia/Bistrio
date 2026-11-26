@@ -26,7 +26,7 @@ fun AppNavHost() {
             })
         }
         composable<NavRoute.CustomerHome> { HomeScreen(Role.CUSTOMER, onSignedOut = { nav.goToLogin() }) }
-        composable<NavRoute.PartnerHome> { HomeScreen(Role.PARTNER, onSignedOut = { nav.goToLogin() }) }
+        composable<NavRoute.PartnerHome> { HomeScreen(Role.STAFF, onSignedOut = { nav.goToLogin() }) }
         composable<NavRoute.AdminHome> { HomeScreen(Role.ADMIN, onSignedOut = { nav.goToLogin() }) }
     }
 }
@@ -34,7 +34,7 @@ fun AppNavHost() {
 private fun StartDestination.toRoute(): NavRoute = when (this) {
     StartDestination.LOGIN -> NavRoute.Login
     StartDestination.CUSTOMER -> NavRoute.CustomerHome
-    StartDestination.PARTNER -> NavRoute.PartnerHome
+    StartDestination.STAFF -> NavRoute.PartnerHome
     StartDestination.ADMIN -> NavRoute.AdminHome
 }
 
