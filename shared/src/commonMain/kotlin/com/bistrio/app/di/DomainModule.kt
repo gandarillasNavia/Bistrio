@@ -1,8 +1,12 @@
 package com.bistrio.app.di
 
-import com.bistrio.app.auth.domain.usecase.SigInUseCase
+import com.bistrio.app.auth.domain.usecase.GetStartDestinationUseCase
+import com.bistrio.app.auth.domain.usecase.SignInUseCase
+import com.bistrio.app.auth.domain.usecase.SignOutUseCase
 import org.koin.dsl.module
 
 val domainModule = module {
-    factory { SigInUseCase(get()) }
+    factory { SignInUseCase(get()) }
+    factory { GetStartDestinationUseCase(get()) }
+    factory { SignOutUseCase(get()) }
 }

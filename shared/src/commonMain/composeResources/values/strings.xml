@@ -10,4 +10,9 @@
     <string name="login_error_invalid_credentials">Correo o contraseña incorrectos</string>
     <string name="login_error_unavailable">El inicio de sesión aún no está disponible</string>
     <string name="firestore_prueba">Firestore: %1$s</string>
+    <string name="home_customer">Inicio del cliente</string>
+    <string name="home_partner">Opciones del socio</string>
+    <string name="home_admin">Opciones del administrador</string>
+    <string name="home_admin_extra">Incluye las opciones del socio</string>
+    <string name="home_sign_out">Cerrar sesión</string>
 </resources>
