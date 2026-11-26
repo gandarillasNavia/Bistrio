@@ -15,6 +15,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -25,25 +26,29 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.bistrio.app.auth.domain.model.LoginError
-import com.bistrio.app.auth.presentation.viewmodel.LoginViewModel
 import com.bistrio.app.auth.presentation.viewmodel.LoginEffect
 import com.bistrio.app.auth.presentation.viewmodel.LoginEvent
+import com.bistrio.app.auth.presentation.viewmodel.LoginViewModel
 import com.bistrio.app.resources.Res
+import com.bistrio.app.resources.login_create_account
 import com.bistrio.app.resources.login_email
-import com.bistrio.app.resources.login_submit
 import com.bistrio.app.resources.login_error_empty_fields
 import com.bistrio.app.resources.login_error_invalid_credentials
-import com.bistrio.app.resources.login_error_unavailable
-import com.bistrio.app.resources.login_password
-import com.bistrio.app.resources.login_title
 import com.bistrio.app.resources.login_error_no_role
+import com.bistrio.app.resources.login_error_unavailable
+import com.bistrio.app.resources.login_guest
+import com.bistrio.app.resources.login_password
+import com.bistrio.app.resources.login_submit
+import com.bistrio.app.resources.login_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun LoginScreen(
     viewModel: LoginViewModel = koinViewModel(),
-    onSignedIn: () -> Unit = {}
+    onSignedIn: () -> Unit = {},
+    onRegister: () -> Unit = {},
+    onGuest: () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsState()
 
@@ -82,7 +87,7 @@ fun LoginScreen(
         )
         state.error?.let { error ->
             Spacer(Modifier.height(12.dp))
-            Text(textoDe(error), color = MaterialTheme.colorScheme.error)
+            Text(errorText(error), color = MaterialTheme.colorScheme.error)
         }
         Spacer(Modifier.height(24.dp))
         Button(
@@ -96,11 +101,14 @@ fun LoginScreen(
                 Text(stringResource(Res.string.login_submit))
             }
         }
+        Spacer(Modifier.height(8.dp))
+        TextButton(onClick = onRegister) { Text(stringResource(Res.string.login_create_account)) }
+        TextButton(onClick = onGuest) { Text(stringResource(Res.string.login_guest)) }
     }
 }
 
 @Composable
-private fun textoDe(error: LoginError): String = stringResource(
+private fun errorText(error: LoginError): String = stringResource(
     when (error) {
         LoginError.EMPTY_FIELDS -> Res.string.login_error_empty_fields
         LoginError.INVALID_CREDENTIALS -> Res.string.login_error_invalid_credentials
