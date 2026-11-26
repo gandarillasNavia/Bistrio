@@ -8,7 +8,7 @@ import org.koin.dsl.module
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-class SustitucionKoinTest {
+class KoinOverrideTest {
     @Test
     fun repositorioFalsoReemplazaAlReal() = runTest {
         val falso = object : AuthRepository {

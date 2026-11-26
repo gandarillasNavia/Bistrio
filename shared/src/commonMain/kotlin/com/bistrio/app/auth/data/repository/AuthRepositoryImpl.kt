@@ -6,5 +6,5 @@ import com.bistrio.app.auth.domain.repository.AuthRepository
 
 class AuthRepositoryImpl : AuthRepository {
     override suspend fun signIn(email: String, password: String): Result<Unit> =
-        Result.failure(LoginException(LoginError.NO_DISPONIBLE))
+        Result.failure(LoginException(LoginError.UNAVAILABLE))
 }

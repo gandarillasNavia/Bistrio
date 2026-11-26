@@ -30,26 +30,26 @@ import com.bistrio.app.auth.presentation.viewmodel.LoginEffect
 import com.bistrio.app.auth.presentation.viewmodel.LoginEvent
 import com.bistrio.app.resources.Res
 import com.bistrio.app.resources.login_email
-import com.bistrio.app.resources.login_entrar
-import com.bistrio.app.resources.login_error_campos
-import com.bistrio.app.resources.login_error_credenciales
-import com.bistrio.app.resources.login_error_no_disponible
+import com.bistrio.app.resources.login_submit
+import com.bistrio.app.resources.login_error_empty_fields
+import com.bistrio.app.resources.login_error_invalid_credentials
+import com.bistrio.app.resources.login_error_unavailable
 import com.bistrio.app.resources.login_password
-import com.bistrio.app.resources.login_titulo
+import com.bistrio.app.resources.login_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun LoginScreen(
     viewModel: LoginViewModel = koinViewModel(),
-    onSesionIniciada: () -> Unit = {}
+    onSignedIn: () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsState()
 
     LaunchedEffect(Unit) {
         viewModel.effect.collect { effect ->
             when (effect) {
-                LoginEffect.LoginSuccess -> onSesionIniciada()
+                LoginEffect.SignedIn -> onSignedIn()
             }
         }
     }
@@ -59,7 +59,7 @@ fun LoginScreen(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(stringResource(Res.string.login_titulo), style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(Res.string.login_title), style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(24.dp))
         OutlinedTextField(
             value = state.email,
@@ -86,13 +86,13 @@ fun LoginScreen(
         Spacer(Modifier.height(24.dp))
         Button(
             onClick = { viewModel.onEvent(LoginEvent.OnSigIn) },
-            enabled = !state.cargando,
+            enabled = !state.loading,
             modifier = Modifier.fillMaxWidth()
         ) {
-            if (state.cargando) {
+            if (state.loading) {
                 CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
             } else {
-                Text(stringResource(Res.string.login_entrar))
+                Text(stringResource(Res.string.login_submit))
             }
         }
     }
@@ -101,8 +101,8 @@ fun LoginScreen(
 @Composable
 private fun textoDe(error: LoginError): String = stringResource(
     when (error) {
-        LoginError.CAMPOS_VACIOS -> Res.string.login_error_campos
-        LoginError.CREDENCIALES_INVALIDAS -> Res.string.login_error_credenciales
-        LoginError.NO_DISPONIBLE -> Res.string.login_error_no_disponible
+        LoginError.EMPTY_FIELDS -> Res.string.login_error_empty_fields
+        LoginError.INVALID_CREDENTIALS -> Res.string.login_error_invalid_credentials
+        LoginError.UNAVAILABLE -> Res.string.login_error_unavailable
     }
 )
