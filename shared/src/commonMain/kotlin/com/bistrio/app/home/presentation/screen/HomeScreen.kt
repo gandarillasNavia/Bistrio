@@ -28,7 +28,6 @@ import com.bistrio.app.resources.home_sign_out
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
-/** Home by role. For now it only shows the role; each story adds its options here. */
 @Composable
 fun HomeScreen(
     role: Role,
@@ -49,7 +48,7 @@ fun HomeScreen(
     ) {
         val title = when (role) {
             Role.CUSTOMER -> Res.string.home_customer
-            Role.PARTNER -> Res.string.home_partner
+            Role.STAFF -> Res.string.home_partner
             Role.ADMIN -> Res.string.home_admin
         }
         Text(stringResource(title), style = MaterialTheme.typography.headlineMedium)

@@ -16,4 +16,5 @@
     <string name="home_admin">Administrator options</string>
     <string name="home_admin_extra">Includes the partner options</string>
     <string name="home_sign_out">Sign out</string>
+    <string name="login_error_no_role">Your account has no assigned role</string>
 </resources>
