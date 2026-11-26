@@ -11,4 +11,9 @@
     <string name="login_error_invalid_credentials">Wrong email or password</string>
     <string name="login_error_unavailable">Sign-in is not available yet</string>
     <string name="firestore_prueba">Firestore: %1$s</string>
+    <string name="home_customer">Customer home</string>
+    <string name="home_partner">Partner options</string>
+    <string name="home_admin">Administrator options</string>
+    <string name="home_admin_extra">Includes the partner options</string>
+    <string name="home_sign_out">Sign out</string>
 </resources>

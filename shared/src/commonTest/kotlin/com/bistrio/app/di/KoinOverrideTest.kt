@@ -1,7 +1,7 @@
 package com.bistrio.app.di
 
 import com.bistrio.app.auth.domain.repository.AuthRepository
-import com.bistrio.app.auth.domain.usecase.SigInUseCase
+import com.bistrio.app.auth.domain.usecase.SignInUseCase
 import kotlinx.coroutines.test.runTest
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
@@ -17,6 +17,6 @@ class KoinOverrideTest {
         val koin = koinApplication {
             modules(sharedModules() + module { single<AuthRepository> { falso } })
         }.koin
-        assertTrue(koin.get<SigInUseCase>()("a@b.com", "123456").isSuccess)
+        assertTrue(koin.get<SignInUseCase>()("a@b.com", "123456").isSuccess)
     }
 }

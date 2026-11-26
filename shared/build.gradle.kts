@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.androidMultiplatformLibrary)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.kotlinSerialization)
 }
 
 kotlin {
@@ -49,6 +50,8 @@ kotlin {
             implementation(libs.koin.compose.viewmodel)
             implementation(libs.firebase.app)
             implementation(libs.firebase.firestore)
+            implementation(libs.navigation.compose)
+            implementation(libs.kotlinx.serialization.json)
         }
         androidMain.dependencies {
             implementation(libs.compose.uiToolingPreview)
@@ -66,7 +69,6 @@ dependencies {
     androidRuntimeClasspath(libs.compose.uiTooling)
 }
 
-// Paquete fijo para la clase Res de los textos (evita depender del nombre del proyecto).
 compose.resources {
     packageOfResClass = "com.bistrio.app.resources"
 }

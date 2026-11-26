@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bistrio.app.auth.domain.model.LoginError
 import com.bistrio.app.auth.domain.model.LoginException
-import com.bistrio.app.auth.domain.usecase.SigInUseCase
+import com.bistrio.app.auth.domain.usecase.SignInUseCase
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class LoginViewModel(private val signIn: SigInUseCase) : ViewModel() {
+class LoginViewModel(private val signIn: SignInUseCase) : ViewModel() {
     private val _state = MutableStateFlow(LoginState())
     val state = _state.asStateFlow()
 

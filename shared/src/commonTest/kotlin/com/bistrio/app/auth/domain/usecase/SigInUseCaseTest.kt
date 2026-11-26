@@ -20,7 +20,7 @@ class SigInUseCaseTest {
     @Test
     fun camposVacios_noLlamaAlRepositorio() = runTest {
         val repo = FakeAuthRepository(Result.success(Unit))
-        val r = SigInUseCase(repo)("  ", "")
+        val r = SignInUseCase(repo)("  ", "")
         assertEquals(LoginError.EMPTY_FIELDS, (r.exceptionOrNull() as LoginException).error)
         assertEquals(0, repo.llamadas)
     }
@@ -28,7 +28,7 @@ class SigInUseCaseTest {
     @Test
     fun camposValidos_delegaEnElRepositorio() = runTest {
         val repo = FakeAuthRepository(Result.success(Unit))
-        assertTrue(SigInUseCase(repo)("a@b.com", "123456").isSuccess)
+        assertTrue(SignInUseCase(repo)("a@b.com", "123456").isSuccess)
         assertEquals(1, repo.llamadas)
     }
 }
