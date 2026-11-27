@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.input.VisualTransformation
 import com.bistrio.app.auth.domain.model.RegisterError
 import com.bistrio.app.auth.presentation.viewmodel.RegisterViewModel
 import com.bistrio.app.auth.presentation.viewmodel.RegisterEffect
@@ -118,7 +119,8 @@ private fun Field(
         onValueChange = onChange,
         label = { Text(stringResource(label)) },
         singleLine = true,
-        visualTransformation = if (secret) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
+        visualTransformation = if (secret) PasswordVisualTransformation()
+        else androidx.compose.ui.text.input.VisualTransformation.None,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
     )

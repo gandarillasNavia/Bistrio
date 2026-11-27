@@ -46,7 +46,6 @@ class CustomerRepositoryImpl(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            // Roll back the account so the email is not left without a profile.
             runCatching { remote.deleteCurrentUser() }
             failure(RegisterError.UNAVAILABLE)
         }
