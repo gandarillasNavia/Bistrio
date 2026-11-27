@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.kotlinSerialization)
+    alias(libs.plugins.detekt)
 }
 
 kotlin {
@@ -72,4 +73,11 @@ dependencies {
 
 compose.resources {
     packageOfResClass = "com.bistrio.app.resources"
+}
+
+detekt {
+    source.setFrom("src/commonMain/kotlin", "src/androidMain/kotlin", "src/iosMain/kotlin")
+    config.setFrom(files("${rootDir}/config/detekt/detekt.yml"))
+    buildUponDefaultConfig = true
+    ignoreFailures = false
 }
