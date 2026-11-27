@@ -1,3 +1,7 @@
+build/
+.gradle/
+.kotlin/
+.idea/
 *.iml
 .kotlin
 .gradle
@@ -26,6 +30,9 @@ GoogleService-Info.plist
 .env
 functions/node_modules/
 functions/lib/
+service-account*.json
+*-adminsdk-*.json
+secrets/
 
 # Firebase CLI y emulador
 .firebase/
@@ -37,3 +44,15 @@ rules-tests/.
 *.p8
 *-service-account*.json
 /rules-tests/
+.env.*
+captures/
+*.apk
+*.aab
+
+# iOS / macOS
+xcuserdata/
+*.xcuserstate.DS_Store
+Pods/
+.log
+*.log
+rules-tests/node_modules/
