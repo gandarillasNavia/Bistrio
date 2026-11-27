@@ -31,6 +31,7 @@ import com.bistrio.app.auth.domain.model.RegisterError
 import com.bistrio.app.auth.presentation.viewmodel.RegisterViewModel
 import com.bistrio.app.auth.presentation.viewmodel.RegisterEffect
 import com.bistrio.app.auth.presentation.viewmodel.RegisterEvent
+import com.bistrio.app.core.presentation.LocalIsOnline
 import com.bistrio.app.resources.Res
 import com.bistrio.app.resources.register_confirm_password
 import com.bistrio.app.resources.register_email
@@ -94,7 +95,7 @@ fun RegisterScreen(
         }
         Button(
             onClick = { viewModel.onEvent(RegisterEvent.OnSubmit) },
-            enabled = !state.loading,
+            enabled = !state.loading && LocalIsOnline.current,
             modifier = Modifier.fillMaxWidth()
         ) {
             if (state.loading) {

@@ -29,6 +29,7 @@ import com.bistrio.app.auth.domain.model.LoginError
 import com.bistrio.app.auth.presentation.viewmodel.LoginEffect
 import com.bistrio.app.auth.presentation.viewmodel.LoginEvent
 import com.bistrio.app.auth.presentation.viewmodel.LoginViewModel
+import com.bistrio.app.core.presentation.LocalIsOnline
 import com.bistrio.app.resources.Res
 import com.bistrio.app.resources.login_create_account
 import com.bistrio.app.resources.login_email
@@ -92,7 +93,7 @@ fun LoginScreen(
         Spacer(Modifier.height(24.dp))
         Button(
             onClick = { viewModel.onEvent(LoginEvent.OnSigIn) },
-            enabled = !state.loading,
+            enabled = !state.loading && LocalIsOnline.current,
             modifier = Modifier.fillMaxWidth()
         ) {
             if (state.loading) {

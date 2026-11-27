@@ -11,6 +11,8 @@ import com.bistrio.app.config.data.datasource.remote.RemoteConfigDataSource
 import com.bistrio.app.config.data.repository.AppConfigRepositoryImpl
 import com.bistrio.app.config.domain.repository.AppConfigRepository
 import com.bistrio.app.core.data.audit.AuditStamper
+import com.bistrio.app.core.data.connectivity.DefaultConnectivityObserver
+import com.bistrio.app.core.domain.connectivity.ConnectivityObserver
 import org.koin.dsl.module
 
 val dataModule = module {
@@ -21,4 +23,5 @@ val dataModule = module {
     single<CustomerRepository> { CustomerRepositoryImpl(get(), get()) }
     single { RemoteConfigDataSource() }
     single<AppConfigRepository> { AppConfigRepositoryImpl(get()) }
+    single<ConnectivityObserver> { DefaultConnectivityObserver() }
 }

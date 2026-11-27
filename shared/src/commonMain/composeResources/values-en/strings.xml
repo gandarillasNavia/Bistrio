@@ -46,4 +46,5 @@
     <string name="update_recommended_title">A new version is available</string>
     <string name="update_recommended_message">We recommend updating Bistrio to get the latest improvements.</string>
     <string name="update_later">Later</string>
+    <string name="offline_banner">No connection. Some actions are unavailable.</string>
 </resources>
