@@ -54,6 +54,7 @@ kotlin {
             implementation(libs.navigation.compose)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.firebase.auth)
+            implementation(libs.firebase.config)
         }
         androidMain.dependencies {
             implementation(libs.compose.uiToolingPreview)

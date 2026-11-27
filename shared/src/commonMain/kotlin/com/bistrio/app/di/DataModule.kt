@@ -7,6 +7,9 @@ import com.bistrio.app.auth.data.repository.SessionRepositoryImpl
 import com.bistrio.app.auth.domain.repository.AuthRepository
 import com.bistrio.app.auth.domain.repository.CustomerRepository
 import com.bistrio.app.auth.domain.repository.SessionRepository
+import com.bistrio.app.config.data.datasource.remote.RemoteConfigDataSource
+import com.bistrio.app.config.data.repository.AppConfigRepositoryImpl
+import com.bistrio.app.config.domain.repository.AppConfigRepository
 import com.bistrio.app.core.data.audit.AuditStamper
 import org.koin.dsl.module
 
@@ -16,4 +19,6 @@ val dataModule = module {
     single<SessionRepository> { SessionRepositoryImpl(get()) }
     single<AuthRepository> { AuthRepositoryImpl(get()) }
     single<CustomerRepository> { CustomerRepositoryImpl(get(), get()) }
+    single { RemoteConfigDataSource() }
+    single<AppConfigRepository> { AppConfigRepositoryImpl(get()) }
 }
