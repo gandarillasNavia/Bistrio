@@ -43,8 +43,7 @@ rules-tests/.
 # Claves de Apple (APNs) y credenciales de servicio
 *.p8
 *-service-account*.json
-/rules-tests/
-.env.*
+rules-tests/node_modules/.env.*
 captures/
 *.apk
 *.aab
