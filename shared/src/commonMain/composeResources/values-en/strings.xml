@@ -35,4 +35,9 @@
     <string name="guest_title">Menu</string>
     <string name="guest_message">You are a guest: you can browse the menu. Sign in or create an account to place orders.</string>
     <string name="guest_sign_in">Sign in or create an account</string>
+    <string name="guest_order">Place an order</string>
+    <string name="guest_login_required_title">Sign in to order</string>
+    <string name="guest_login_required_message">You need an account to place orders and keep your data.</string>
+    <string name="guest_login_required_confirm">Sign in</string>
+    <string name="guest_login_required_cancel">Not now</string>
 </resources>

@@ -34,4 +34,9 @@
     <string name="guest_title">Menú</string>
     <string name="guest_message">Estás como invitado: puedes ver el menú. Para hacer pedidos inicia sesión o crea una cuenta.</string>
     <string name="guest_sign_in">Iniciar sesión o crear cuenta</string>
+    <string name="guest_order">Hacer un pedido</string>
+    <string name="guest_login_required_title">Inicia sesión para pedir</string>
+    <string name="guest_login_required_message">Necesitas una cuenta para hacer pedidos y conservar tus datos.</string>
+    <string name="guest_login_required_confirm">Iniciar sesión</string>
+    <string name="guest_login_required_cancel">Ahora no</string>
 </resources>
