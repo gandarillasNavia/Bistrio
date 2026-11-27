@@ -1,0 +1,96 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function profile() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data; }
+    function active() { return profile().get('active', true) == true; }
+    function isStaff() { return signedIn() && active() && profile().role in ['STAFF','ADMIN']; }
+    function isAdmin() { return signedIn() && active() && profile().role == 'ADMIN'; }
+    function changes(fields) { return request.resource.data.diff(resource.data).affectedKeys().hasAny(fields); }
+    function onlyChanges(fields) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields); }
+
+    function auditOnCreate() {
+      let d = request.resource.data;
+      return d.createdAt is int && d.lastModifiedAt is int
+          && d.createdBy == request.auth.uid && d.lastModifiedBy == request.auth.uid;
+    }
+    function auditOnUpdate() {
+      let d = request.resource.data;
+      return d.createdAt == resource.data.createdAt && d.createdBy == resource.data.createdBy
+          && d.lastModifiedAt is int && d.lastModifiedAt != resource.data.lastModifiedAt
+          && d.lastModifiedBy == request.auth.uid;
+    }
+    function audit() { return ['lastModifiedAt','lastModifiedBy']; }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isStaff());
+      allow create: if auditOnCreate() && (
+          (request.auth.uid == uid && request.resource.data.role == 'CUSTOMER' && request.resource.data.active == true)
+          || (isAdmin() && request.resource.data.role == 'STAFF'));
+      allow update: if (isAdmin() || (signedIn() && request.auth.uid == uid && !changes(['role','active'])))
+                       && auditOnUpdate();
+      allow delete: if false;
+    }
+
+    match /products/{id} {
+      allow read: if true;
+      allow create: if isAdmin() && auditOnCreate();
+      allow update: if auditOnUpdate() && (isAdmin() || (isStaff() && onlyChanges(['available','stock'].concat(audit()))));
+      allow delete: if isAdmin();
+    }
+    match /categories/{id} {
+      allow read: if true;
+      allow create: if isAdmin() && auditOnCreate();
+      allow update: if isAdmin() && auditOnUpdate();
+      allow delete: if isAdmin();
+    }
+
+    match /orders/{id} {
+      allow create: if signedIn() && auditOnCreate()
+        && request.resource.data.customerId == request.auth.uid
+        && request.resource.data.status == 'PENDING_PAYMENT'
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0 && request.resource.data.items.size() <= 30
+        && request.resource.data.totalCents is int && request.resource.data.totalCents > 0
+        && !request.resource.data.keys().hasAny(['receiptUrl','verifiedBy','verifiedAt','totalMatches','serverTotalCents',
+                                                 'qrId','qrExpiresAt','transactionId','paymentId','paidAt','paidAmountCents','paymentToReview']);
+      allow read: if signedIn() && (resource.data.customerId == request.auth.uid || isStaff());
+      allow update: if auditOnUpdate() && (isStaff() ||
+        (signedIn() && resource.data.customerId == request.auth.uid && (
+          (resource.data.status in ['PENDING_PAYMENT','PENDING_VERIFICATION'] && request.resource.data.status == 'CANCELLED'
+           && onlyChanges(['status','cancelledAt'].concat(audit())))
+          ||
+          (resource.data.status == 'PENDING_PAYMENT' && request.resource.data.status == 'PENDING_VERIFICATION'
+           && request.resource.data.receiptUrl is string && request.resource.data.receiptUrl.size() > 0
+           && onlyChanges(['status','receiptUrl'].concat(audit()))))));
+      allow delete: if false;
+    }
+
+    match /tickets/{id} {
+      allow read: if isStaff();
+      allow create: if isStaff() && auditOnCreate();
+      allow update: if isStaff() && auditOnUpdate()
+        && !(resource.data.status in ['PAID','VOIDED'])
+        && (request.resource.data.status != 'VOIDED'
+            || (request.resource.data.voidReason is string && request.resource.data.voidReason.size() > 0));
+      allow delete: if false;
+    }
+    match /sales/{id} { allow read: if isStaff(); allow create: if isStaff() && auditOnCreate(); allow update, delete: if false; }
+    match /shifts/{id} {
+      allow read: if isStaff();
+      allow create: if isStaff() && auditOnCreate();
+      allow update: if isStaff() && auditOnUpdate();
+      allow delete: if false;
+    }
+    match /config/{id} {
+      allow read: if isStaff();
+      allow create: if isStaff() && auditOnCreate();
+      allow update: if isStaff() && auditOnUpdate();
+    }
+    match /counters/{id} {
+      allow read: if isStaff();
+      allow create: if isStaff() && auditOnCreate();
+      allow update: if isStaff() && auditOnUpdate();
+    }
+  }
+}
