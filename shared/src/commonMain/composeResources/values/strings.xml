@@ -39,4 +39,10 @@
     <string name="guest_login_required_message">Necesitas una cuenta para hacer pedidos y conservar tus datos.</string>
     <string name="guest_login_required_confirm">Iniciar sesión</string>
     <string name="guest_login_required_cancel">Ahora no</string>
+    <string name="update_required_title">Actualización necesaria</string>
+    <string name="update_required_message">Esta versión de Bistrio ya no es compatible. Actualiza la aplicación para seguir usándola.</string>
+    <string name="update_action">Actualizar</string>
+    <string name="update_recommended_title">Hay una nueva versión</string>
+    <string name="update_recommended_message">Te recomendamos actualizar Bistrio para tener las últimas mejoras.</string>
+    <string name="update_later">Más tarde</string>
 </resources>

@@ -1,0 +1,93 @@
+package com.bistrio.app.config.presentation.screen
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.unit.dp
+import com.bistrio.app.config.domain.model.UpdateStatus
+import com.bistrio.app.config.presentation.viewmodel.AppUpdateEvent
+import com.bistrio.app.config.presentation.viewmodel.AppUpdateViewModel
+import com.bistrio.app.resources.Res
+import com.bistrio.app.resources.update_action
+import com.bistrio.app.resources.update_later
+import com.bistrio.app.resources.update_recommended_message
+import com.bistrio.app.resources.update_recommended_title
+import com.bistrio.app.resources.update_required_message
+import com.bistrio.app.resources.update_required_title
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
+
+@Composable
+fun AppUpdateGate(
+    viewModel: AppUpdateViewModel = koinViewModel(),
+    content: @Composable () -> Unit
+) {
+    val state by viewModel.state.collectAsState()
+    val uriHandler = LocalUriHandler.current
+    val openStore = { if (state.updateUrl.isNotBlank()) uriHandler.openUri(state.updateUrl) }
+
+    when {
+        state.checking -> CheckingScreen()
+        state.status == UpdateStatus.REQUIRED -> UpdateRequiredScreen(onUpdate = openStore)
+        else -> {
+            content()
+            if (state.status == UpdateStatus.RECOMMENDED && !state.recommendedDismissed) {
+                UpdateRecommendedDialog(
+                    onUpdate = openStore,
+                    onLater = { viewModel.onEvent(AppUpdateEvent.OnDismissRecommended) }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CheckingScreen() {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) { CircularProgressIndicator() }
+}
+
+@Composable
+private fun UpdateRequiredScreen(onUpdate: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(stringResource(Res.string.update_required_title), style = MaterialTheme.typography.headlineMedium)
+        Spacer(Modifier.height(12.dp))
+        Text(stringResource(Res.string.update_required_message))
+        Spacer(Modifier.height(24.dp))
+        Button(onClick = onUpdate) { Text(stringResource(Res.string.update_action)) }
+    }
+}
+
+@Composable
+private fun UpdateRecommendedDialog(onUpdate: () -> Unit, onLater: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onLater,
+        title = { Text(stringResource(Res.string.update_recommended_title)) },
+        text = { Text(stringResource(Res.string.update_recommended_message)) },
+        confirmButton = { TextButton(onClick = onUpdate) { Text(stringResource(Res.string.update_action)) } },
+        dismissButton = { TextButton(onClick = onLater) { Text(stringResource(Res.string.update_later)) } }
+    )
+}

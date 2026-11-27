@@ -6,13 +6,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.bistrio.app.config.presentation.screen.AppUpdateGate
 import com.bistrio.app.navigation.AppNavHost
 
 @Composable
 fun App() {
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
-            AppNavHost()
+            AppUpdateGate { AppNavHost() }
         }
     }
 }

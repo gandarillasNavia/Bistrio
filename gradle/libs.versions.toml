@@ -29,11 +29,12 @@ firebase-database-native = { module = "com.google.firebase:firebase-database" }
 firebase-firestore-native = { module = "com.google.firebase:firebase-firestore" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidx-core" }
 
-# --- Firebase (GitLive, multiplataforma) ---
+# --- Firebase ---
 firebase-auth = { module = "dev.gitlive:firebase-auth", version.ref = "firebaseKotlin" }
 firebase-database = { module = "dev.gitlive:firebase-database", version.ref = "firebaseKotlin" }
 firebase-firestore = { module = "dev.gitlive:firebase-firestore", version.ref = "firebaseKotlin" }
 firebase-app = { module = "dev.gitlive:firebase-app", version.ref = "firebaseKotlin" }
+firebase-config = { module = "dev.gitlive:firebase-config", version.ref = "firebaseKotlin" }
 
 # --- Koin  ---
 koin-android = { module = "io.insert-koin:koin-android", version.ref = "koin" }
