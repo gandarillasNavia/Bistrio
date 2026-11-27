@@ -54,12 +54,12 @@ kotlin {
             implementation(libs.navigation.compose)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.firebase.auth)
+            implementation(libs.firebase.config)
         }
         androidMain.dependencies {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.compose.uiTooling)
             implementation(libs.koin.android)
-            implementation(libs.firebase.config)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
