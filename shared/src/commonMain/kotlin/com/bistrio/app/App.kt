@@ -9,10 +9,11 @@ import androidx.compose.ui.Modifier
 import com.bistrio.app.config.presentation.screen.AppUpdateGate
 import com.bistrio.app.core.presentation.ConnectivityGate
 import com.bistrio.app.navigation.AppNavHost
+import com.bistrio.ds.theme.BistrioTheme
 
 @Composable
 fun App() {
-    MaterialTheme {
+    BistrioTheme  {
         Surface(modifier = Modifier.fillMaxSize()) {
             AppUpdateGate { ConnectivityGate { AppNavHost() } }
         }

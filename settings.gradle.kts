@@ -19,14 +19,18 @@ pluginManagement {
 
 dependencyResolutionManagement {
     repositories {
+        mavenLocal {
+            content {
+                includeGroup("com.bistrio.ds")
+            }
+        }
         google {
-            mavenContent {
+            content {
                 includeGroupAndSubgroups("androidx")
                 includeGroupAndSubgroups("com.android")
                 includeGroupAndSubgroups("com.google")
             }
         }
-        mavenLocal() // sistema de diseño publicado en Maven local (HU-12)
         mavenCentral()
     }
 }

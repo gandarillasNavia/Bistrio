@@ -41,6 +41,8 @@ import com.bistrio.app.resources.login_guest
 import com.bistrio.app.resources.login_password
 import com.bistrio.app.resources.login_submit
 import com.bistrio.app.resources.login_title
+import com.bistrio.ds.components.BistrioTextField
+import com.bistrio.ds.components.PrimaryButton
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -68,20 +70,18 @@ fun LoginScreen(
     ) {
         Text(stringResource(Res.string.login_title), style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(24.dp))
-        OutlinedTextField(
+        BistrioTextField(
             value = state.email,
             onValueChange = { viewModel.onEvent(LoginEvent.OnEmailChange(it)) },
-            label = { Text(stringResource(Res.string.login_email)) },
-            singleLine = true,
+            label = stringResource(Res.string.login_email),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(12.dp))
-        OutlinedTextField(
+        BistrioTextField(
             value = state.password,
             onValueChange = { viewModel.onEvent(LoginEvent.OnPasswordChange(it)) },
-            label = { Text(stringResource(Res.string.login_password)) },
-            singleLine = true,
+            label = stringResource(Res.string.login_password),
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             modifier = Modifier.fillMaxWidth()
@@ -91,17 +91,13 @@ fun LoginScreen(
             Text(errorText(error), color = MaterialTheme.colorScheme.error)
         }
         Spacer(Modifier.height(24.dp))
-        Button(
+        PrimaryButton(
+            text = stringResource(Res.string.login_submit),
             onClick = { viewModel.onEvent(LoginEvent.OnSigIn) },
-            enabled = !state.loading && LocalIsOnline.current,
+            enabled = LocalIsOnline.current,
+            loading = state.loading,
             modifier = Modifier.fillMaxWidth()
-        ) {
-            if (state.loading) {
-                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-            } else {
-                Text(stringResource(Res.string.login_submit))
-            }
-        }
+        )
         Spacer(Modifier.height(8.dp))
         TextButton(onClick = onRegister) { Text(stringResource(Res.string.login_create_account)) }
         TextButton(onClick = onGuest) { Text(stringResource(Res.string.login_guest)) }

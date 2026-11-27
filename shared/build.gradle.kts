@@ -55,6 +55,7 @@ kotlin {
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.firebase.auth)
             implementation(libs.firebase.config)
+            implementation("com.bistrio.ds:shared:1.0.0-SNAPSHOT")
         }
         androidMain.dependencies {
             implementation(libs.compose.uiToolingPreview)
