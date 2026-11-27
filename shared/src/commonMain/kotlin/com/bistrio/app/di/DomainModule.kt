@@ -5,6 +5,8 @@ import com.bistrio.app.auth.domain.usecase.RegisterCustomerUseCase
 import com.bistrio.app.auth.domain.usecase.SignInUseCase
 import com.bistrio.app.auth.domain.usecase.SignOutUseCase
 import com.bistrio.app.config.domain.usecase.CheckAppUpdateUseCase
+import com.bistrio.app.core.domain.usecase.ObserveConnectivityUseCase
+import com.bistrio.app.core.domain.usecase.RequireOnlineUseCase
 import org.koin.dsl.module
 
 val domainModule = module {
@@ -13,4 +15,6 @@ val domainModule = module {
     factory { SignOutUseCase(get()) }
     factory { RegisterCustomerUseCase(get()) }
     factory { CheckAppUpdateUseCase(get()) }
+    factory { ObserveConnectivityUseCase(get()) }
+    factory { RequireOnlineUseCase(get()) }
 }
