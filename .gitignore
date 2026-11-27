@@ -32,6 +32,8 @@ functions/lib/
 firebase-debug.log
 firestore-debug.log
 ui-debug.log
+rules-tests/.
 # Claves de Apple (APNs) y credenciales de servicio
 *.p8
 *-service-account*.json
+/rules-tests/
