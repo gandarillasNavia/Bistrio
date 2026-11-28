@@ -17,10 +17,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.bistrio.app.core.presentation.viewmodel.ConnectivityViewModel
 import com.bistrio.app.resources.Res
 import com.bistrio.app.resources.offline_banner
+import com.bistrio.ds.theme.BistrioTheme
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -41,15 +41,17 @@ fun ConnectivityGate(
 
 @Composable
 private fun OfflineBanner() {
+    val status = BistrioTheme.statusColors.voided
+    val spacing = BistrioTheme.spacing
     Text(
         text = stringResource(Res.string.offline_banner),
-        color = MaterialTheme.colorScheme.onErrorContainer,
+        color = status.content,
         textAlign = TextAlign.Center,
         style = MaterialTheme.typography.labelLarge,
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.errorContainer)
+            .background(status.container)
             .windowInsetsPadding(WindowInsets.statusBars)
-            .padding(vertical = 8.dp, horizontal = 16.dp)
+            .padding(vertical = spacing.medium, horizontal = spacing.large)
     )
 }

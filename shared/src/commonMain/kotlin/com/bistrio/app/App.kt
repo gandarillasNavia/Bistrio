@@ -14,7 +14,8 @@ import com.bistrio.ds.theme.BistrioTheme
 @Composable
 fun App() {
     BistrioTheme  {
-        Surface(modifier = Modifier.fillMaxSize()) {
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background
+        ) {
             AppUpdateGate { ConnectivityGate { AppNavHost() } }
         }
     }

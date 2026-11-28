@@ -31,6 +31,19 @@ jobs:
       - name: google-services.json (from secret)
         run: echo "${{ secrets.GOOGLE_SERVICES_JSON }}" | base64 -d > androidApp/google-services.json
 
+      - name: Checkout design system
+        uses: actions/checkout@v4
+        with:
+          repository: gandarillasNavia/BistrioDesignSystem
+          ref: main
+          path: design-system
+
+      - name: Publish design system to Maven local
+        working-directory: design-system
+        run: |
+          chmod +x ./gradlew
+          ./gradlew publishToMavenLocal --no-daemon
+
       - name: Detekt
         run: ./gradlew :shared:detekt
 
