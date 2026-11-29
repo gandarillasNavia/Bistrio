@@ -1,23 +1,17 @@
 package com.bistrio.app.auth.presentation.screen
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -27,6 +21,7 @@ import com.bistrio.app.auth.presentation.viewmodel.RegisterEffect
 import com.bistrio.app.auth.presentation.viewmodel.RegisterEvent
 import com.bistrio.app.auth.presentation.viewmodel.RegisterViewModel
 import com.bistrio.app.core.presentation.LocalIsOnline
+import com.bistrio.app.core.presentation.ScrollableCenteredColumn
 import com.bistrio.app.resources.Res
 import com.bistrio.app.resources.register_confirm_password
 import com.bistrio.app.resources.register_email
@@ -64,15 +59,7 @@ fun RegisterScreen(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .safeDrawingPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(BistrioTheme.spacing.extraLarge),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
+    ScrollableCenteredColumn(Modifier.safeDrawingPadding().padding(BistrioTheme.spacing.extraLarge)) {
         Text(stringResource(Res.string.register_title), style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(BistrioTheme.spacing.extraLarge))
         Field(state.name, Res.string.register_name) { viewModel.onEvent(RegisterEvent.OnNameChange(it)) }
