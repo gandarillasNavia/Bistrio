@@ -1,5 +1,12 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Loco xml export: Android strings
+ Project: Bistrio
+ Locale: es-BO, Spanish (Bolivia)
+ Exported by: Mateoganav
+ Exported at: Sat, 28 Nov 2026 22:52:42 -0400
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="app_name">Bistrio</string>
     <string name="inicio_plataforma">Proyecto base funcionando en %1$s</string>
     <string name="login_title">Iniciar sesión</string>
