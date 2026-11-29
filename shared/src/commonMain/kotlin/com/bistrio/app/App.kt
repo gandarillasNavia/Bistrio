@@ -8,15 +8,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.bistrio.app.config.presentation.screen.AppUpdateGate
 import com.bistrio.app.core.presentation.ConnectivityGate
+import com.bistrio.app.core.presentation.ProvideWindowWidthClass
 import com.bistrio.app.navigation.AppNavHost
 import com.bistrio.ds.theme.BistrioTheme
 
 @Composable
 fun App() {
-    BistrioTheme  {
-        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background
+    BistrioTheme {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background
         ) {
-            AppUpdateGate { ConnectivityGate { AppNavHost() } }
+            ProvideWindowWidthClass {
+                AppUpdateGate { ConnectivityGate { AppNavHost() } }
+            }
         }
     }
 }
