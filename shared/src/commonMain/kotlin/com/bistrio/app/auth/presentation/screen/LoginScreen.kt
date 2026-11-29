@@ -1,26 +1,18 @@
 package com.bistrio.app.auth.presentation.screen
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -30,6 +22,7 @@ import com.bistrio.app.auth.presentation.viewmodel.LoginEffect
 import com.bistrio.app.auth.presentation.viewmodel.LoginEvent
 import com.bistrio.app.auth.presentation.viewmodel.LoginViewModel
 import com.bistrio.app.core.presentation.LocalIsOnline
+import com.bistrio.app.core.presentation.ScrollableCenteredColumn
 import com.bistrio.app.resources.Res
 import com.bistrio.app.resources.login_create_account
 import com.bistrio.app.resources.login_email
@@ -63,11 +56,7 @@ fun LoginScreen(
         }
     }
 
-    Column(
-        modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
+    ScrollableCenteredColumn(Modifier.safeDrawingPadding().padding(24.dp)) {
         Text(stringResource(Res.string.login_title), style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(24.dp))
         BistrioTextField(
