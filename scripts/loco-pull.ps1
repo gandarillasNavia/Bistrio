@@ -15,8 +15,11 @@ foreach ($locale in $targets.Keys) {
     $tmp = New-TemporaryFile
     $url = "https://localise.biz/api/export/locale/$locale.xml?format=android&fallback=es&key=$Key"
     Invoke-WebRequest -Uri $url -OutFile $tmp -UseBasicParsing
-    $xml = [xml](Get-Content -Raw -Encoding UTF8 $tmp)
+    $raw = Get-Content -Raw -Encoding UTF8 $tmp
+    if ($raw -notmatch '<xliff:') { $raw = $raw -replace '\sxmlns:xliff="[^"]*"', '' }
+    $xml = [xml]$raw
     if (-not $xml.resources) { throw "Invalid response for '$locale'. Check the export key." }
+    [System.IO.File]::WriteAllText($tmp, $raw, (New-Object System.Text.UTF8Encoding($false)))
     Move-Item -Force $tmp (Join-Path $dir "strings.xml")
 
     $strings[$locale] = @($xml.resources.string)
