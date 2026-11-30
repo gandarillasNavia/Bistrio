@@ -9,4 +9,5 @@ interface MenuRepository {
     suspend fun getProduct(id: String): Result<Product>
     suspend fun saveProduct(draft: ProductDraft): Result<Unit>
     suspend fun setProductActive(id: String, active: Boolean): Result<Unit>
+    suspend fun setProductAvailable(id: String, available: Boolean): Result<Unit>
 }

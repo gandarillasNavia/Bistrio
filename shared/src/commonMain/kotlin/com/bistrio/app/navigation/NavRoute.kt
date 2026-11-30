@@ -13,5 +13,6 @@ sealed class NavRoute {
     @Serializable data object GuestHome : NavRoute()
     @Serializable data object AdminProducts : NavRoute()
     @Serializable data object AdminCategories : NavRoute()
+    @Serializable data object Availability : NavRoute()
     @Serializable data class ProductForm(val productId: String? = null) : NavRoute()
 }

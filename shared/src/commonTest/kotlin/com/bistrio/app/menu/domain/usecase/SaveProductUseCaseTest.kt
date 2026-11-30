@@ -33,6 +33,7 @@ class SaveProductUseCaseTest {
             return Result.success(Unit)
         }
         override suspend fun setProductActive(id: String, active: Boolean): Result<Unit> = Result.success(Unit)
+        override suspend fun setProductAvailable(id: String, available: Boolean): Result<Unit> = Result.success(Unit)
     }
 
     private fun useCase(repo: FakeRepository, online: Boolean = true) =

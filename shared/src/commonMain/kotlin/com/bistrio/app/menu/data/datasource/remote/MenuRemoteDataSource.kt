@@ -24,4 +24,12 @@ class MenuRemoteDataSource {
     suspend fun save(id: String, product: ProductDto) {
         products.document(id).set(product)
     }
+
+    suspend fun updateAvailability(id: String, available: Boolean, modifiedAt: Long, modifiedBy: String) {
+        products.document(id).updateFields {
+            "available" to available
+            "lastModifiedAt" to modifiedAt
+            "lastModifiedBy" to modifiedBy
+        }
+    }
 }
