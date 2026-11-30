@@ -4,7 +4,7 @@
  Project: Bistrio
  Locale: es-BO, Spanish (Bolivia)
  Exported by: Mateoganav
- Exported at: Mon, 30 Nov 2026 13:32:14 -0400
+ Exported at: Mon, 30 Nov 2026 17:24:49 -0400
 -->
 <resources>
     <string name="app_name">Bistrio</string>
@@ -83,4 +83,26 @@
     <string name="product_form_error_name_long">El nombre admite hasta 60 caracteres</string>
     <string name="product_form_error_description_long">La descripción admite hasta 300 caracteres</string>
     <string name="product_form_error_price">Ingresa un precio mayor que 0, con hasta 2 decimales</string>
+    <string name="home_admin_categories">Gestionar categorías</string>
+    <string name="categories_title">Categorías</string>
+    <string name="categories_add">Nueva categoría</string>
+    <string name="categories_edit">Editar</string>
+    <string name="categories_delete">Eliminar</string>
+    <string name="categories_move_up">Subir</string>
+    <string name="categories_move_down">Bajar</string>
+    <string name="categories_empty_title">Aún no hay categorías</string>
+    <string name="categories_empty_message">Crea la primera con «Nueva categoría».</string>
+    <string name="categories_dialog_new">Nueva categoría</string>
+    <string name="categories_dialog_edit">Editar categoría</string>
+    <string name="categories_dialog_name">Nombre</string>
+    <string name="categories_save">Guardar</string>
+    <string name="categories_delete_title">¿Eliminar esta categoría?</string>
+    <string name="categories_delete_message">Esta acción no se puede deshacer.</string>
+    <string name="categories_delete_confirm">Eliminar</string>
+    <string name="categories_in_use">Tiene %1$d producto(s). Reasígnalos a otra categoría antes de eliminarla.</string>
+    <string name="categories_error_name_blank">Escribe el nombre de la categoría</string>
+    <string name="categories_error_name_long">El nombre admite hasta 40 caracteres</string>
+    <string name="categories_error_duplicate">Ya existe una categoría con ese nombre</string>
+    <string name="product_form_category">Categoría</string>
+    <string name="product_form_category_none">Sin categoría</string>
 </resources>
