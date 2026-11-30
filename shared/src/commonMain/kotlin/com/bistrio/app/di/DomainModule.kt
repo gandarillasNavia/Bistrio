@@ -7,8 +7,12 @@ import com.bistrio.app.auth.domain.usecase.SignOutUseCase
 import com.bistrio.app.config.domain.usecase.CheckAppUpdateUseCase
 import com.bistrio.app.core.domain.usecase.ObserveConnectivityUseCase
 import com.bistrio.app.core.domain.usecase.RequireOnlineUseCase
+import com.bistrio.app.menu.domain.usecase.DeleteCategoryUseCase
 import com.bistrio.app.menu.domain.usecase.GetProductUseCase
+import com.bistrio.app.menu.domain.usecase.ObserveCategoriesUseCase
 import com.bistrio.app.menu.domain.usecase.ObserveAllProductsUseCase
+import com.bistrio.app.menu.domain.usecase.ReorderCategoriesUseCase
+import com.bistrio.app.menu.domain.usecase.SaveCategoryUseCase
 import com.bistrio.app.menu.domain.usecase.SaveProductUseCase
 import com.bistrio.app.menu.domain.usecase.SetProductActiveUseCase
 import com.bistrio.app.menu.domain.usecase.ValidateProductUseCase
@@ -27,4 +31,8 @@ val domainModule = module {
     factory { GetProductUseCase(get()) }
     factory { SaveProductUseCase(get(), get(), get()) }
     factory { SetProductActiveUseCase(get(), get()) }
+    factory { ObserveCategoriesUseCase(get()) }
+    factory { SaveCategoryUseCase(get(), get()) }
+    factory { DeleteCategoryUseCase(get(), get(), get()) }
+    factory { ReorderCategoriesUseCase(get(), get()) }
 }

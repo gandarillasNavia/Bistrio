@@ -105,3 +105,14 @@ test('productos: el administrador crea, edita y da de baja; cliente y personal n
   await assertSucceeds(setDoc(doc(as('admin1'), 'products/p2'), { ...product, active: false, ...audit('admin1'), lastModifiedAt: 3000 }));
   await assertFails(updateDoc(doc(as('staff1'), 'products/p1'), { active: false, ...touch('staff1') }));
 });
+
+test('categorías: lectura pública; solo el administrador crea, ordena y elimina', async () => {
+  const category = { name: 'Café', sortOrder: 0 };
+  await assertSucceeds(setDoc(doc(as('admin1'), 'categories/c1'), { ...category, ...audit('admin1') }));
+  await assertSucceeds(getDoc(doc(guest(), 'categories/c1')));
+  await assertSucceeds(setDoc(doc(as('admin1'), 'categories/c1'), { name: 'Café', sortOrder: 1, ...audit('admin1'), lastModifiedAt: 3000 }));
+  await assertFails(setDoc(doc(as('staff1'), 'categories/c2'), { ...category, ...audit('staff1') }));
+  await assertFails(setDoc(doc(as('cust1'), 'categories/c2'), { ...category, ...audit('cust1') }));
+  await assertFails(deleteDoc(doc(as('staff1'), 'categories/c1')));
+  await assertSucceeds(deleteDoc(doc(as('admin1'), 'categories/c1')));
+});

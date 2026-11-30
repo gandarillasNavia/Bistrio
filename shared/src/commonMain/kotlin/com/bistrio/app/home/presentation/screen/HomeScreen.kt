@@ -20,6 +20,7 @@ import com.bistrio.app.home.presentation.viewmodel.HomeViewModel
 import com.bistrio.app.resources.Res
 import com.bistrio.app.resources.home_admin
 import com.bistrio.app.resources.home_admin_extra
+import com.bistrio.app.resources.home_admin_categories
 import com.bistrio.app.resources.home_admin_products
 import com.bistrio.app.resources.home_customer
 import com.bistrio.app.resources.home_partner
@@ -34,6 +35,7 @@ fun HomeScreen(
     role: Role,
     onSignedOut: () -> Unit,
     onOpenProducts: () -> Unit = {},
+    onOpenCategories: () -> Unit = {},
     viewModel: HomeViewModel = koinViewModel()
 ) {
     LaunchedEffect(Unit) {
@@ -60,6 +62,11 @@ fun HomeScreen(
             PrimaryButton(
                 text = stringResource(Res.string.home_admin_products),
                 onClick = onOpenProducts
+            )
+            Spacer(Modifier.height(BistrioTheme.spacing.medium))
+            PrimaryButton(
+                text = stringResource(Res.string.home_admin_categories),
+                onClick = onOpenCategories
             )
         }
         Spacer(Modifier.height(BistrioTheme.spacing.extraLarge))

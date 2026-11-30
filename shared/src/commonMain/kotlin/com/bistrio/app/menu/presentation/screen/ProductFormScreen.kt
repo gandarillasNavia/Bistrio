@@ -1,10 +1,15 @@
 package com.bistrio.app.menu.presentation.screen
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -29,6 +34,8 @@ import com.bistrio.app.menu.presentation.viewmodel.ProductFormState
 import com.bistrio.app.menu.presentation.viewmodel.ProductFormViewModel
 import com.bistrio.app.resources.Res
 import com.bistrio.app.resources.nav_back
+import com.bistrio.app.resources.product_form_category
+import com.bistrio.app.resources.product_form_category_none
 import com.bistrio.app.resources.product_form_description
 import com.bistrio.app.resources.product_form_error_description_long
 import com.bistrio.app.resources.product_form_error_name_blank
@@ -138,6 +145,8 @@ private fun ProductForm(state: ProductFormState, onEvent: (ProductFormEvent) -> 
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             modifier = Modifier.fillMaxWidth()
         )
+        Spacer(Modifier.height(gap))
+        CategoryPicker(state, onEvent)
         Spacer(Modifier.height(BistrioTheme.spacing.extraLarge))
         PrimaryButton(
             text = stringResource(Res.string.product_form_save),
@@ -146,6 +155,34 @@ private fun ProductForm(state: ProductFormState, onEvent: (ProductFormEvent) -> 
             loading = state.saving,
             modifier = Modifier.fillMaxWidth()
         )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CategoryPicker(state: ProductFormState, onEvent: (ProductFormEvent) -> Unit) {
+    val spacing = BistrioTheme.spacing
+    Text(
+        stringResource(Res.string.product_form_category),
+        style = MaterialTheme.typography.labelLarge,
+        modifier = Modifier.fillMaxWidth()
+    )
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(spacing.small)
+    ) {
+        FilterChip(
+            selected = state.categories.none { it.id == state.categoryId },
+            onClick = { onEvent(ProductFormEvent.OnCategoryChange("")) },
+            label = { Text(stringResource(Res.string.product_form_category_none)) }
+        )
+        state.categories.forEach { category ->
+            FilterChip(
+                selected = category.id == state.categoryId,
+                onClick = { onEvent(ProductFormEvent.OnCategoryChange(category.id)) },
+                label = { Text(category.name) }
+            )
+        }
     }
 }
 

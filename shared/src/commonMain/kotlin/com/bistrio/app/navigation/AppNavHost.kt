@@ -13,6 +13,7 @@ import com.bistrio.app.auth.presentation.screen.RegisterScreen
 import com.bistrio.app.auth.presentation.screen.SplashScreen
 import com.bistrio.app.home.presentation.screen.GuestHomeScreen
 import com.bistrio.app.home.presentation.screen.HomeScreen
+import com.bistrio.app.menu.presentation.screen.CategoryListScreen
 import com.bistrio.app.menu.presentation.screen.ProductFormScreen
 import com.bistrio.app.menu.presentation.screen.ProductListScreen
 
@@ -48,9 +49,11 @@ fun AppNavHost() {
             HomeScreen(
                 role = Role.ADMIN,
                 onSignedOut = { nav.goToLogin() },
-                onOpenProducts = { nav.navigate(NavRoute.AdminProducts) }
+                onOpenProducts = { nav.navigate(NavRoute.AdminProducts) },
+                onOpenCategories = { nav.navigate(NavRoute.AdminCategories) }
             )
         }
+        composable<NavRoute.AdminCategories> { CategoryListScreen(onBack = { nav.popBackStack() }) }
         composable<NavRoute.AdminProducts> {
             ProductListScreen(
                 onBack = { nav.popBackStack() },
