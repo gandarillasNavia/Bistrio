@@ -99,7 +99,7 @@ fun ProductListScreen(
                     )
                 }
             ) { products ->
-                ProductGrid(products, viewModel::onEvent)
+                ProductGrid(products, state.categoryNames, viewModel::onEvent)
             }
         }
     }
@@ -108,7 +108,11 @@ fun ProductListScreen(
 }
 
 @Composable
-private fun ProductGrid(products: List<Product>, onEvent: (ProductListEvent) -> Unit) {
+private fun ProductGrid(
+    products: List<Product>,
+    categoryNames: Map<String, String>,
+    onEvent: (ProductListEvent) -> Unit
+) {
     val spacing = BistrioTheme.spacing
     LazyVerticalGrid(
         columns = CardGridCells,
@@ -116,16 +120,23 @@ private fun ProductGrid(products: List<Product>, onEvent: (ProductListEvent) -> 
         verticalArrangement = Arrangement.spacedBy(spacing.medium),
         horizontalArrangement = Arrangement.spacedBy(spacing.medium)
     ) {
-        items(products, key = { it.id }) { product -> ProductCard(product, onEvent) }
+        items(products, key = { it.id }) { product -> ProductCard(product, categoryNames[product.categoryId], onEvent) }
     }
 }
 
 @Composable
-private fun ProductCard(product: Product, onEvent: (ProductListEvent) -> Unit) {
+private fun ProductCard(product: Product, categoryName: String?, onEvent: (ProductListEvent) -> Unit) {
     val online = LocalIsOnline.current
     BistrioCard(Modifier.fillMaxWidth()) {
         Text(product.name, style = MaterialTheme.typography.titleMedium)
         Text(product.price.format(), style = MaterialTheme.typography.bodyLarge)
+        if (categoryName != null) {
+            Text(
+                categoryName,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
         if (product.description.isNotBlank()) {
             Text(
                 product.description,

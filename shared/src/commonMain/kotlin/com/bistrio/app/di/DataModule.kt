@@ -13,8 +13,11 @@ import com.bistrio.app.config.domain.repository.AppConfigRepository
 import com.bistrio.app.core.data.audit.AuditStamper
 import com.bistrio.app.core.data.connectivity.DefaultConnectivityObserver
 import com.bistrio.app.core.domain.connectivity.ConnectivityObserver
+import com.bistrio.app.menu.data.datasource.remote.CategoryRemoteDataSource
 import com.bistrio.app.menu.data.datasource.remote.MenuRemoteDataSource
+import com.bistrio.app.menu.data.repository.CategoryRepositoryImpl
 import com.bistrio.app.menu.data.repository.MenuRepositoryImpl
+import com.bistrio.app.menu.domain.repository.CategoryRepository
 import com.bistrio.app.menu.domain.repository.MenuRepository
 import org.koin.dsl.module
 
@@ -29,4 +32,6 @@ val dataModule = module {
     single<ConnectivityObserver> { DefaultConnectivityObserver() }
     single { MenuRemoteDataSource() }
     single<MenuRepository> { MenuRepositoryImpl(get(), get()) }
+    single { CategoryRemoteDataSource() }
+    single<CategoryRepository> { CategoryRepositoryImpl(get(), get()) }
 }

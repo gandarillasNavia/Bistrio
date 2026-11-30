@@ -1,6 +1,7 @@
 package com.bistrio.app.menu.presentation.viewmodel
 
 import com.bistrio.app.core.presentation.UiError
+import com.bistrio.app.menu.domain.model.Category
 import com.bistrio.app.menu.domain.model.ProductError
 
 data class ProductFormState(
@@ -9,6 +10,8 @@ data class ProductFormState(
     val name: String = "",
     val description: String = "",
     val priceText: String = "",
+    val categoryId: String = "",
+    val categories: List<Category> = emptyList(),
     val errors: Set<ProductError> = emptySet(),
     val saving: Boolean = false
 )

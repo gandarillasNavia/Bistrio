@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.bistrio.app.core.presentation.ViewState
 import com.bistrio.app.core.presentation.toUiError
 import com.bistrio.app.menu.domain.usecase.ObserveAllProductsUseCase
+import com.bistrio.app.menu.domain.usecase.ObserveCategoriesUseCase
 import com.bistrio.app.menu.domain.usecase.SetProductActiveUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -17,6 +18,7 @@ import kotlinx.coroutines.launch
 
 class ProductListViewModel(
     private val observeProducts: ObserveAllProductsUseCase,
+    private val observeCategories: ObserveCategoriesUseCase,
     private val setProductActive: SetProductActiveUseCase
 ) : ViewModel() {
     private val _state = MutableStateFlow(ProductListState())
@@ -29,6 +31,7 @@ class ProductListViewModel(
 
     init {
         observe()
+        observeCategoryNames()
     }
 
     fun onEvent(event: ProductListEvent) {
@@ -50,6 +53,17 @@ class ProductListViewModel(
             observeProducts()
                 .catch { e -> _state.update { it.copy(products = ViewState.Error(e.toUiError())) } }
                 .collect { list -> _state.update { it.copy(products = ViewState.Success(list)) } }
+        }
+    }
+
+    private fun observeCategoryNames() {
+        viewModelScope.launch {
+            observeCategories()
+                .catch { emit(emptyList()) }
+                .collect { list ->
+                    val names = list.associate { category -> category.id to category.name }
+                    _state.update { it.copy(categoryNames = names) }
+                }
         }
     }
 
