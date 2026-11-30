@@ -26,10 +26,10 @@ class MenuRemoteDataSource {
     }
 
     suspend fun updateAvailability(id: String, available: Boolean, modifiedAt: Long, modifiedBy: String) {
-        products.document(id).update(
-            "available" to available,
-            "lastModifiedAt" to modifiedAt,
+        products.document(id).updateFields {
+            "available" to available
+            "lastModifiedAt" to modifiedAt
             "lastModifiedBy" to modifiedBy
-        )
+        }
     }
 }
