@@ -10,6 +10,7 @@ import com.bistrio.app.core.domain.usecase.RequireOnlineUseCase
 import com.bistrio.app.menu.domain.usecase.DeleteCategoryUseCase
 import com.bistrio.app.menu.domain.usecase.GetProductUseCase
 import com.bistrio.app.menu.domain.usecase.ObserveCategoriesUseCase
+import com.bistrio.app.menu.domain.usecase.ObserveMenuUseCase
 import com.bistrio.app.menu.domain.usecase.ObserveAllProductsUseCase
 import com.bistrio.app.menu.domain.usecase.ReorderCategoriesUseCase
 import com.bistrio.app.menu.domain.usecase.SaveCategoryUseCase
@@ -32,6 +33,7 @@ val domainModule = module {
     factory { SaveProductUseCase(get(), get(), get()) }
     factory { SetProductActiveUseCase(get(), get()) }
     factory { ObserveCategoriesUseCase(get()) }
+    factory { ObserveMenuUseCase(get(), get()) }
     factory { SaveCategoryUseCase(get(), get()) }
     factory { DeleteCategoryUseCase(get(), get(), get()) }
     factory { ReorderCategoriesUseCase(get(), get()) }
