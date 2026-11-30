@@ -5,6 +5,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.bistrio.app.auth.domain.model.Role
 import com.bistrio.app.auth.domain.usecase.StartDestination
 import com.bistrio.app.auth.presentation.screen.LoginScreen
@@ -12,6 +13,8 @@ import com.bistrio.app.auth.presentation.screen.RegisterScreen
 import com.bistrio.app.auth.presentation.screen.SplashScreen
 import com.bistrio.app.home.presentation.screen.GuestHomeScreen
 import com.bistrio.app.home.presentation.screen.HomeScreen
+import com.bistrio.app.menu.presentation.screen.ProductFormScreen
+import com.bistrio.app.menu.presentation.screen.ProductListScreen
 
 @Composable
 fun AppNavHost() {
@@ -41,7 +44,25 @@ fun AppNavHost() {
         }
         composable<NavRoute.CustomerHome> { HomeScreen(Role.CUSTOMER, onSignedOut = { nav.goToLogin() }) }
         composable<NavRoute.StaffHome> { HomeScreen(Role.STAFF, onSignedOut = { nav.goToLogin() }) }
-        composable<NavRoute.AdminHome> { HomeScreen(Role.ADMIN, onSignedOut = { nav.goToLogin() }) }
+        composable<NavRoute.AdminHome> {
+            HomeScreen(
+                role = Role.ADMIN,
+                onSignedOut = { nav.goToLogin() },
+                onOpenProducts = { nav.navigate(NavRoute.AdminProducts) }
+            )
+        }
+        composable<NavRoute.AdminProducts> {
+            ProductListScreen(
+                onBack = { nav.popBackStack() },
+                onOpenForm = { productId -> nav.navigate(NavRoute.ProductForm(productId)) }
+            )
+        }
+        composable<NavRoute.ProductForm> { entry ->
+            ProductFormScreen(
+                productId = entry.toRoute<NavRoute.ProductForm>().productId,
+                onDone = { nav.popBackStack() }
+            )
+        }
     }
 }
 

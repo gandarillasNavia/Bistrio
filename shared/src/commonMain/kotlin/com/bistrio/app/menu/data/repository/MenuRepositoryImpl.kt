@@ -1,0 +1,84 @@
+package com.bistrio.app.menu.data.repository
+
+import com.bistrio.app.core.data.audit.AuditStamper
+import com.bistrio.app.menu.data.datasource.remote.MenuRemoteDataSource
+import com.bistrio.app.menu.data.dto.ProductDto
+import com.bistrio.app.menu.data.mapper.toDomain
+import com.bistrio.app.menu.domain.model.Product
+import com.bistrio.app.menu.domain.model.ProductDraft
+import com.bistrio.app.menu.domain.repository.MenuRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlin.coroutines.cancellation.CancellationException
+
+class MenuRepositoryImpl(
+    private val remote: MenuRemoteDataSource,
+    private val auditStamper: AuditStamper
+) : MenuRepository {
+
+    override fun observeAllProducts(): Flow<List<Product>> = remote.observeAll().map { list ->
+        list.map { (id, dto) -> dto.toDomain(id) }.sortedBy { it.name.lowercase() }
+    }
+
+    override suspend fun getProduct(id: String): Result<Product> = attempt {
+        val dto = remote.fetch(id) ?: throw NoSuchElementException("Product $id not found")
+        dto.toDomain(id)
+    }
+
+    override suspend fun saveProduct(draft: ProductDraft): Result<Unit> = attempt {
+        if (draft.id == null) create(draft) else update(draft.id, draft)
+    }
+
+    override suspend fun setProductActive(id: String, active: Boolean): Result<Unit> = attempt {
+        val current = remote.fetch(id) ?: throw NoSuchElementException("Product $id not found")
+        val audit = auditStamper.forUpdate(current)
+        remote.save(
+            id,
+            current.copy(
+                active = active,
+                lastModifiedAt = audit.lastModifiedAt,
+                lastModifiedBy = audit.lastModifiedBy
+            )
+        )
+    }
+
+    private suspend fun create(draft: ProductDraft) {
+        val audit = auditStamper.forCreate()
+        remote.create(
+            ProductDto(
+                name = draft.name,
+                priceCents = draft.price.cents,
+                description = draft.description,
+                categoryId = draft.categoryId,
+                createdAt = audit.createdAt,
+                createdBy = audit.createdBy,
+                lastModifiedAt = audit.lastModifiedAt,
+                lastModifiedBy = audit.lastModifiedBy
+            )
+        )
+    }
+
+    private suspend fun update(id: String, draft: ProductDraft) {
+        val current = remote.fetch(id) ?: throw NoSuchElementException("Product $id not found")
+        val audit = auditStamper.forUpdate(current)
+        remote.save(
+            id,
+            current.copy(
+                name = draft.name,
+                priceCents = draft.price.cents,
+                description = draft.description,
+                categoryId = draft.categoryId,
+                lastModifiedAt = audit.lastModifiedAt,
+                lastModifiedBy = audit.lastModifiedBy
+            )
+        )
+    }
+
+    private suspend fun <T> attempt(block: suspend () -> T): Result<T> = try {
+        Result.success(block())
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+}

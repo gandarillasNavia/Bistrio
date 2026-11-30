@@ -7,6 +7,11 @@ import com.bistrio.app.auth.domain.usecase.SignOutUseCase
 import com.bistrio.app.config.domain.usecase.CheckAppUpdateUseCase
 import com.bistrio.app.core.domain.usecase.ObserveConnectivityUseCase
 import com.bistrio.app.core.domain.usecase.RequireOnlineUseCase
+import com.bistrio.app.menu.domain.usecase.GetProductUseCase
+import com.bistrio.app.menu.domain.usecase.ObserveAllProductsUseCase
+import com.bistrio.app.menu.domain.usecase.SaveProductUseCase
+import com.bistrio.app.menu.domain.usecase.SetProductActiveUseCase
+import com.bistrio.app.menu.domain.usecase.ValidateProductUseCase
 import org.koin.dsl.module
 
 val domainModule = module {
@@ -17,4 +22,9 @@ val domainModule = module {
     factory { CheckAppUpdateUseCase(get()) }
     factory { ObserveConnectivityUseCase(get()) }
     factory { RequireOnlineUseCase(get()) }
+    factory { ValidateProductUseCase() }
+    factory { ObserveAllProductsUseCase(get()) }
+    factory { GetProductUseCase(get()) }
+    factory { SaveProductUseCase(get(), get(), get()) }
+    factory { SetProductActiveUseCase(get(), get()) }
 }

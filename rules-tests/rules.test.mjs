@@ -94,3 +94,14 @@ test('administrador: edita precios y crea personal; nadie borra pedidos', async 
   await assertFails(setDoc(doc(as('admin1'), 'users/admin9'), { name: 'X', role: 'ADMIN', active: true, ...audit('admin1') }));
   await assertFails(deleteDoc(doc(as('admin1'), 'orders/o1')));
 });
+test('productos: el administrador crea, edita y da de baja; cliente y personal no crean', async () => {
+  const product = {
+    name: 'Té', description: '', categoryId: '', priceCents: 800, available: true, stock: 0,
+    thumbnailUrl: '', imageUrl: '', active: true,
+  };
+  await assertSucceeds(setDoc(doc(as('admin1'), 'products/p2'), { ...product, ...audit('admin1') }));
+  await assertFails(setDoc(doc(as('cust1'), 'products/p3'), { ...product, ...audit('cust1') }));
+  await assertFails(setDoc(doc(as('staff1'), 'products/p3'), { ...product, ...audit('staff1') }));
+  await assertSucceeds(setDoc(doc(as('admin1'), 'products/p2'), { ...product, active: false, ...audit('admin1'), lastModifiedAt: 3000 }));
+  await assertFails(updateDoc(doc(as('staff1'), 'products/p1'), { active: false, ...touch('staff1') }));
+});
