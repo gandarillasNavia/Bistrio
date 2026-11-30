@@ -4,7 +4,7 @@
  Project: Bistrio
  Locale: es-BO, Spanish (Bolivia)
  Exported by: Mateoganav
- Exported at: Mon, 30 Nov 2026 17:24:49 -0400
+ Exported at: Mon, 30 Nov 2026 18:42:33 -0400
 -->
 <resources>
     <string name="app_name">Bistrio</string>
@@ -105,4 +105,11 @@
     <string name="categories_error_duplicate">Ya existe una categoría con ese nombre</string>
     <string name="product_form_category">Categoría</string>
     <string name="product_form_category_none">Sin categoría</string>
+    <string name="home_availability">Marcar disponibilidad</string>
+    <string name="availability_title">Disponibilidad</string>
+    <string name="availability_available">Disponible</string>
+    <string name="availability_sold_out">Agotado</string>
+    <string name="availability_uncategorized">Sin categoría</string>
+    <string name="availability_empty_title">No hay productos activos</string>
+    <string name="availability_empty_message">El administrador aún no ha creado productos.</string>
 </resources>

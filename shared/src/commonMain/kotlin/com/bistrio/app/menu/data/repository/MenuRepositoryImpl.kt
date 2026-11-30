@@ -42,6 +42,12 @@ class MenuRepositoryImpl(
         )
     }
 
+    override suspend fun setProductAvailable(id: String, available: Boolean): Result<Unit> = suspendResult {
+        val current = remote.fetch(id) ?: throw NoSuchElementException("Product $id not found")
+        val audit = auditStamper.forUpdate(current)
+        remote.updateAvailability(id, available, audit.lastModifiedAt, audit.lastModifiedBy)
+    }
+
     private suspend fun create(draft: ProductDraft) {
         val audit = auditStamper.forCreate()
         remote.create(

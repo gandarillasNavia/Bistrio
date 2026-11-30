@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { test, before, after, beforeEach } from 'node:test';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
 import { doc, getDoc, setDoc, updateDoc, deleteDoc } from 'firebase/firestore';
-
+/**firebase emulators:exec --only firestore --project demo-bistrio "npm test --prefix rules-tests"
+ */
 let env;
 const audit = (uid, t = 1000) => ({ createdAt: t, createdBy: uid, lastModifiedAt: t, lastModifiedBy: uid });
 const touch = (uid, t = 2000) => ({ lastModifiedAt: t, lastModifiedBy: uid });
@@ -115,4 +116,12 @@ test('categorías: lectura pública; solo el administrador crea, ordena y elimin
   await assertFails(setDoc(doc(as('cust1'), 'categories/c2'), { ...category, ...audit('cust1') }));
   await assertFails(deleteDoc(doc(as('staff1'), 'categories/c1')));
   await assertSucceeds(deleteDoc(doc(as('admin1'), 'categories/c1')));
+});
+
+test('disponibilidad: el personal cambia solo available con auditoría; el cliente no', async () => {
+  const change = { available: false, ...touch('staff1') };
+  await assertSucceeds(updateDoc(doc(as('staff1'), 'products/p1'), change));
+  await assertFails(updateDoc(doc(as('staff1'), 'products/p1'), { available: true, name: 'Otro', ...touch('staff1') }));
+  await assertFails(updateDoc(doc(as('cust1'), 'products/p1'), { available: false, ...touch('cust1') }));
+  await assertSucceeds(updateDoc(doc(as('admin1'), 'products/p1'), { available: true, ...touch('admin1', 3000) }));
 });

@@ -22,6 +22,7 @@ import com.bistrio.app.resources.home_admin
 import com.bistrio.app.resources.home_admin_extra
 import com.bistrio.app.resources.home_admin_categories
 import com.bistrio.app.resources.home_admin_products
+import com.bistrio.app.resources.home_availability
 import com.bistrio.app.resources.home_customer
 import com.bistrio.app.resources.home_partner
 import com.bistrio.app.resources.home_sign_out
@@ -36,6 +37,7 @@ fun HomeScreen(
     onSignedOut: () -> Unit,
     onOpenProducts: () -> Unit = {},
     onOpenCategories: () -> Unit = {},
+    onOpenAvailability: () -> Unit = {},
     viewModel: HomeViewModel = koinViewModel()
 ) {
     LaunchedEffect(Unit) {
@@ -56,6 +58,13 @@ fun HomeScreen(
             Role.ADMIN -> Res.string.home_admin
         }
         Text(stringResource(title), style = MaterialTheme.typography.headlineMedium)
+        if (role != Role.CUSTOMER) {
+            Spacer(Modifier.height(BistrioTheme.spacing.large))
+            PrimaryButton(
+                text = stringResource(Res.string.home_availability),
+                onClick = onOpenAvailability
+            )
+        }
         if (role == Role.ADMIN) {
             Text(stringResource(Res.string.home_admin_extra))
             Spacer(Modifier.height(BistrioTheme.spacing.large))

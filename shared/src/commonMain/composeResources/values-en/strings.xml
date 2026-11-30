@@ -4,7 +4,7 @@
  Project: Bistrio
  Locale: en-US, English (USA)
  Exported by: Mateoganav
- Exported at: Mon, 30 Nov 2026 17:24:49 -0400
+ Exported at: Mon, 30 Nov 2026 18:42:33 -0400
 -->
 <resources>
     <string name="app_name">Bistrio</string>
@@ -105,4 +105,11 @@
     <string name="categories_error_duplicate">A category with that name already exists</string>
     <string name="product_form_category">Category</string>
     <string name="product_form_category_none">No category</string>
+    <string name="home_availability">Set availability</string>
+    <string name="availability_title">Availability</string>
+    <string name="availability_available">Available</string>
+    <string name="availability_sold_out">Sold out</string>
+    <string name="availability_uncategorized">No category</string>
+    <string name="availability_empty_title">No active products</string>
+    <string name="availability_empty_message">The administrator has not created products yet.</string>
 </resources>
