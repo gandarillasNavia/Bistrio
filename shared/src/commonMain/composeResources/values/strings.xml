@@ -4,7 +4,7 @@
  Project: Bistrio
  Locale: es-BO, Spanish (Bolivia)
  Exported by: Mateoganav
- Exported at: Sat, 28 Nov 2026 22:52:42 -0400
+ Exported at: Mon, 30 Nov 2026 13:32:14 -0400
 -->
 <resources>
     <string name="app_name">Bistrio</string>
@@ -17,9 +17,9 @@
     <string name="login_error_invalid_credentials">Correo o contraseña incorrectos</string>
     <string name="login_error_unavailable">El inicio de sesión aún no está disponible</string>
     <string name="home_customer">Inicio del cliente</string>
-    <string name="home_partner">Opciones del socio</string>
+    <string name="home_partner">Opciones del personal</string>
     <string name="home_admin">Opciones del administrador</string>
-    <string name="home_admin_extra">Incluye las opciones del socio</string>
+    <string name="home_admin_extra">Incluye las opciones del personal</string>
     <string name="home_sign_out">Cerrar sesión</string>
     <string name="login_error_no_role">Tu cuenta no tiene un rol asignado</string>
     <string name="login_create_account">Crear cuenta</string>
@@ -59,4 +59,28 @@
     <string name="state_error_generic">No pudimos cargar la información. Inténtalo de nuevo.</string>
     <string name="state_retry">Reintentar</string>
     <string name="state_empty_title">No hay nada por aquí todavía</string>
+    <string name="nav_back">Volver</string>
+    <string name="home_admin_products">Gestionar productos</string>
+    <string name="products_title">Productos</string>
+    <string name="products_add">Nuevo producto</string>
+    <string name="products_edit">Editar</string>
+    <string name="products_deactivate">Dar de baja</string>
+    <string name="products_reactivate">Reactivar</string>
+    <string name="products_inactive_label">De baja</string>
+    <string name="products_empty_title">Aún no hay productos</string>
+    <string name="products_empty_message">Crea el primero con «Nuevo producto».</string>
+    <string name="products_deactivate_title">¿Dar de baja este producto?</string>
+    <string name="products_deactivate_message">Dejará de mostrarse en el menú, pero se conserva en las ventas pasadas.</string>
+    <string name="products_deactivate_confirm">Dar de baja</string>
+    <string name="products_cancel">Cancelar</string>
+    <string name="product_form_title_new">Nuevo producto</string>
+    <string name="product_form_title_edit">Editar producto</string>
+    <string name="product_form_name">Nombre</string>
+    <string name="product_form_description">Descripción (opcional)</string>
+    <string name="product_form_price">Precio (Bs)</string>
+    <string name="product_form_save">Guardar</string>
+    <string name="product_form_error_name_blank">Escribe el nombre del producto</string>
+    <string name="product_form_error_name_long">El nombre admite hasta 60 caracteres</string>
+    <string name="product_form_error_description_long">La descripción admite hasta 300 caracteres</string>
+    <string name="product_form_error_price">Ingresa un precio mayor que 0, con hasta 2 decimales</string>
 </resources>
