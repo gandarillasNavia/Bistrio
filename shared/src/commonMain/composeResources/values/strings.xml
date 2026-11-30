@@ -4,7 +4,7 @@
  Project: Bistrio
  Locale: es-BO, Spanish (Bolivia)
  Exported by: Mateoganav
- Exported at: Sat, 28 Nov 2026 22:52:42 -0400
+ Exported at: Mon, 30 Nov 2026 13:32:14 -0400
 -->
 <resources>
     <string name="app_name">Bistrio</string>
@@ -17,9 +17,9 @@
     <string name="login_error_invalid_credentials">Correo o contraseña incorrectos</string>
     <string name="login_error_unavailable">El inicio de sesión aún no está disponible</string>
     <string name="home_customer">Inicio del cliente</string>
-    <string name="home_partner">Opciones del socio</string>
+    <string name="home_partner">Opciones del personal</string>
     <string name="home_admin">Opciones del administrador</string>
-    <string name="home_admin_extra">Incluye las opciones del socio</string>
+    <string name="home_admin_extra">Incluye las opciones del personal</string>
     <string name="home_sign_out">Cerrar sesión</string>
     <string name="login_error_no_role">Tu cuenta no tiene un rol asignado</string>
     <string name="login_create_account">Crear cuenta</string>
