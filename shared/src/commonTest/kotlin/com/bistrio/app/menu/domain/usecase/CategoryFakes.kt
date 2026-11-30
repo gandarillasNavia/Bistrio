@@ -40,10 +40,15 @@ class FakeCategoryRepository(initial: List<Category> = emptyList()) : CategoryRe
 }
 
 class FakeMenuRepository(private val products: List<Product> = emptyList()) : MenuRepository {
+    var availability: Pair<String, Boolean>? = null
     override fun observeAllProducts(): Flow<List<Product>> = flowOf(products)
     override suspend fun getProduct(id: String): Result<Product> = Result.failure(NoSuchElementException())
     override suspend fun saveProduct(draft: ProductDraft): Result<Unit> = Result.success(Unit)
     override suspend fun setProductActive(id: String, active: Boolean): Result<Unit> = Result.success(Unit)
+    override suspend fun setProductAvailable(id: String, available: Boolean): Result<Unit> {
+        availability = id to available
+        return Result.success(Unit)
+    }
 }
 
 fun product(id: String, categoryId: String) = Product(
