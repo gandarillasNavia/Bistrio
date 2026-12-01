@@ -4,7 +4,7 @@
  Project: Bistrio
  Locale: es-BO, Spanish (Bolivia)
  Exported by: Mateoganav
- Exported at: Mon, 30 Nov 2026 22:42:22 -0400
+ Exported at: Tue, 01 Dec 2026 16:30:28 -0400
 -->
 <resources>
     <string name="app_name">Bistrio</string>
@@ -128,4 +128,11 @@
     <string name="promotion_discount_value">Descuento: %1$s</string>
     <string name="promotion_pick_date">Elegir fecha</string>
     <string name="promotion_pick_accept">Aceptar</string>
+    <string name="menu_title">Menú</string>
+    <string name="menu_promotions_title">Promociones</string>
+    <string name="menu_promo_until">Hasta el %1$s</string>
+    <string name="menu_sold_out">Agotado</string>
+    <string name="menu_uncategorized">Sin categoría</string>
+    <string name="menu_empty_title">El menú aún no está disponible</string>
+    <string name="menu_empty_message">Vuelve a intentarlo en un momento.</string>
 </resources>
