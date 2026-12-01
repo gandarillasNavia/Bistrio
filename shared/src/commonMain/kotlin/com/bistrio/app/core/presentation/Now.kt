@@ -8,15 +8,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.bistrio.app.core.domain.time.currentTimeMillis
 import kotlinx.coroutines.delay
-
-private const val DEFAULT_REFRESH_MILLIS = 60_000L
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 
 @Composable
-fun rememberNow(refreshMillis: Long = DEFAULT_REFRESH_MILLIS): Long {
+fun rememberNow(refresh: Duration = 1.minutes): Long {
     var now by remember { mutableLongStateOf(currentTimeMillis()) }
-    LaunchedEffect(refreshMillis) {
+    LaunchedEffect(refresh) {
         while (true) {
-            delay(refreshMillis)
+            delay(refresh)
             now = currentTimeMillis()
         }
     }
