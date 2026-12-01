@@ -21,7 +21,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
-import com.bistrio.app.core.presentation.BackButton
 import com.bistrio.app.core.presentation.LocalIsOnline
 import com.bistrio.app.core.presentation.ScrollableCenteredColumn
 import com.bistrio.app.core.presentation.UiError
@@ -33,6 +32,7 @@ import com.bistrio.app.menu.presentation.viewmodel.ProductFormEvent
 import com.bistrio.app.menu.presentation.viewmodel.ProductFormState
 import com.bistrio.app.menu.presentation.viewmodel.ProductFormViewModel
 import com.bistrio.app.resources.Res
+import com.bistrio.app.resources.nav_back
 import com.bistrio.app.resources.product_form_category
 import com.bistrio.app.resources.product_form_category_none
 import com.bistrio.app.resources.product_form_description
@@ -48,6 +48,7 @@ import com.bistrio.app.resources.product_form_title_new
 import com.bistrio.app.resources.state_error_generic
 import com.bistrio.app.resources.state_error_offline
 import com.bistrio.ds.components.BistrioTextField
+import com.bistrio.ds.components.BistrioBackButton
 import com.bistrio.ds.components.BistrioTopBar
 import com.bistrio.ds.components.PrimaryButton
 import com.bistrio.ds.theme.BistrioTheme
@@ -84,7 +85,9 @@ fun ProductFormScreen(
         topBar = {
             BistrioTopBar(
                 title = stringResource(title),
-                navigationIcon = { BackButton(onDone) }
+                navigationIcon = {
+                    BistrioBackButton(onDone, stringResource(Res.string.nav_back))
+                }
             )
         },
         snackbarHost = { SnackbarHost(snackbar) }

@@ -1,7 +1,6 @@
 package com.bistrio.app.menu.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,7 +21,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.bistrio.app.core.presentation.BackButton
 import com.bistrio.app.core.presentation.CardGridCells
 import com.bistrio.app.core.presentation.LocalIsOnline
 import com.bistrio.app.core.presentation.UiError
@@ -33,6 +31,7 @@ import com.bistrio.app.menu.presentation.viewmodel.AvailabilityEffect
 import com.bistrio.app.menu.presentation.viewmodel.AvailabilityEvent
 import com.bistrio.app.menu.presentation.viewmodel.AvailabilityViewModel
 import com.bistrio.app.resources.Res
+import com.bistrio.app.resources.nav_back
 import com.bistrio.app.resources.availability_available
 import com.bistrio.app.resources.availability_empty_message
 import com.bistrio.app.resources.availability_empty_title
@@ -41,6 +40,7 @@ import com.bistrio.app.resources.availability_title
 import com.bistrio.app.resources.availability_uncategorized
 import com.bistrio.app.resources.state_error_generic
 import com.bistrio.app.resources.state_error_offline
+import com.bistrio.ds.components.BistrioBackButton
 import com.bistrio.ds.components.BistrioCard
 import com.bistrio.ds.components.BistrioTopBar
 import com.bistrio.ds.components.EmptyView
@@ -71,7 +71,9 @@ fun AvailabilityScreen(
         topBar = {
             BistrioTopBar(
                 title = stringResource(Res.string.availability_title),
-                navigationIcon = { BackButton(onBack) }
+                navigationIcon = {
+                    BistrioBackButton(onBack, stringResource(Res.string.nav_back))
+                }
             )
         },
         snackbarHost = { SnackbarHost(snackbar) }

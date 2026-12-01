@@ -20,7 +20,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import com.bistrio.app.core.presentation.BackButton
 import com.bistrio.app.core.presentation.CardGridCells
 import com.bistrio.app.core.presentation.LocalIsOnline
 import com.bistrio.app.core.presentation.UiError
@@ -32,6 +31,7 @@ import com.bistrio.app.menu.presentation.viewmodel.CategoryListEffect
 import com.bistrio.app.menu.presentation.viewmodel.CategoryListEvent
 import com.bistrio.app.menu.presentation.viewmodel.CategoryListViewModel
 import com.bistrio.app.resources.Res
+import com.bistrio.app.resources.nav_back
 import com.bistrio.app.resources.categories_add
 import com.bistrio.app.resources.categories_delete
 import com.bistrio.app.resources.categories_delete_confirm
@@ -54,6 +54,7 @@ import com.bistrio.app.resources.categories_title
 import com.bistrio.app.resources.products_cancel
 import com.bistrio.app.resources.state_error_generic
 import com.bistrio.app.resources.state_error_offline
+import com.bistrio.ds.components.BistrioBackButton
 import com.bistrio.ds.components.BistrioCard
 import com.bistrio.ds.components.BistrioTextField
 import com.bistrio.ds.components.BistrioTopBar
@@ -89,7 +90,9 @@ fun CategoryListScreen(
         topBar = {
             BistrioTopBar(
                 title = stringResource(Res.string.categories_title),
-                navigationIcon = { BackButton(onBack) }
+                navigationIcon = {
+                    BistrioBackButton(onBack, stringResource(Res.string.nav_back))
+                }
             )
         },
         snackbarHost = { SnackbarHost(snackbar) }
