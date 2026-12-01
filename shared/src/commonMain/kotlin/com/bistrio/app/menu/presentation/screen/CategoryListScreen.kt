@@ -20,6 +20,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import com.bistrio.app.core.presentation.BackButton
 import com.bistrio.app.core.presentation.CardGridCells
 import com.bistrio.app.core.presentation.LocalIsOnline
 import com.bistrio.app.core.presentation.UiError
@@ -50,7 +51,6 @@ import com.bistrio.app.resources.categories_move_down
 import com.bistrio.app.resources.categories_move_up
 import com.bistrio.app.resources.categories_save
 import com.bistrio.app.resources.categories_title
-import com.bistrio.app.resources.nav_back
 import com.bistrio.app.resources.products_cancel
 import com.bistrio.app.resources.state_error_generic
 import com.bistrio.app.resources.state_error_offline
@@ -89,7 +89,7 @@ fun CategoryListScreen(
         topBar = {
             BistrioTopBar(
                 title = stringResource(Res.string.categories_title),
-                navigationIcon = { TextButton(onClick = onBack) { Text(stringResource(Res.string.nav_back)) } }
+                navigationIcon = { BackButton(onBack) }
             )
         },
         snackbarHost = { SnackbarHost(snackbar) }

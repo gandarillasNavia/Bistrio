@@ -4,7 +4,7 @@
  Project: Bistrio
  Locale: en-US, English (USA)
  Exported by: Mateoganav
- Exported at: Mon, 30 Nov 2026 18:42:33 -0400
+ Exported at: Mon, 30 Nov 2026 22:42:23 -0400
 -->
 <resources>
     <string name="app_name">Bistrio</string>
@@ -112,4 +112,20 @@
     <string name="availability_uncategorized">No category</string>
     <string name="availability_empty_title">No active products</string>
     <string name="availability_empty_message">The administrator has not created products yet.</string>
+    <string name="promotion_button">Promotion</string>
+    <string name="promotion_title">Promotion for %1$s</string>
+    <string name="promotion_from">From</string>
+    <string name="promotion_to">To</string>
+    <string name="promotion_active">Promotion active</string>
+    <string name="promotion_remove">Remove</string>
+    <string name="promotion_error_from">Pick the start date</string>
+    <string name="promotion_error_to">Pick the end date</string>
+    <string name="promotion_error_range">The end date cannot be before the start date</string>
+    <string name="promotion_label_running">%1$s until %2$s</string>
+    <string name="promotion_label_paused">%1$s · paused</string>
+    <string name="promotion_label_scheduled">%1$s · from %2$s</string>
+    <string name="promotion_label_expired">%1$s · expired</string>
+    <string name="promotion_discount_value">Discount: %1$s</string>
+    <string name="promotion_pick_date">Pick a date</string>
+    <string name="promotion_pick_accept">OK</string>
 </resources>

@@ -5,8 +5,10 @@ import com.bistrio.app.core.data.suspendResult
 import com.bistrio.app.menu.data.datasource.remote.MenuRemoteDataSource
 import com.bistrio.app.menu.data.dto.ProductDto
 import com.bistrio.app.menu.data.mapper.toDomain
+import com.bistrio.app.menu.data.mapper.toDto
 import com.bistrio.app.menu.domain.model.Product
 import com.bistrio.app.menu.domain.model.ProductDraft
+import com.bistrio.app.menu.domain.model.Promotion
 import com.bistrio.app.menu.domain.repository.MenuRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -46,6 +48,19 @@ class MenuRepositoryImpl(
         val current = remote.fetch(id) ?: throw NoSuchElementException("Product $id not found")
         val audit = auditStamper.forUpdate(current)
         remote.updateAvailability(id, available, audit.lastModifiedAt, audit.lastModifiedBy)
+    }
+
+    override suspend fun setProductPromotion(id: String, promotion: Promotion?): Result<Unit> = suspendResult {
+        val current = remote.fetch(id) ?: throw NoSuchElementException("Product $id not found")
+        val audit = auditStamper.forUpdate(current)
+        remote.save(
+            id,
+            current.copy(
+                promotion = promotion?.toDto(),
+                lastModifiedAt = audit.lastModifiedAt,
+                lastModifiedBy = audit.lastModifiedBy
+            )
+        )
     }
 
     private suspend fun create(draft: ProductDraft) {

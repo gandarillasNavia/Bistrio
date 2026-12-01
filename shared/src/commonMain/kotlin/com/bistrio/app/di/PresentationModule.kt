@@ -6,10 +6,12 @@ import com.bistrio.app.auth.presentation.viewmodel.SplashViewModel
 import com.bistrio.app.config.presentation.viewmodel.AppUpdateViewModel
 import com.bistrio.app.core.presentation.viewmodel.ConnectivityViewModel
 import com.bistrio.app.home.presentation.viewmodel.HomeViewModel
+import com.bistrio.app.menu.presentation.viewmodel.AvailabilityViewModel
 import com.bistrio.app.menu.presentation.viewmodel.CategoryListViewModel
 import com.bistrio.app.menu.presentation.viewmodel.MenuViewModel
 import com.bistrio.app.menu.presentation.viewmodel.ProductFormViewModel
 import com.bistrio.app.menu.presentation.viewmodel.ProductListViewModel
+import com.bistrio.app.menu.presentation.viewmodel.PromotionViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
@@ -24,4 +26,6 @@ val presentationModule = module {
     viewModel { params -> ProductFormViewModel(params.getOrNull<String>(), get(), get(), get()) }
     viewModel { CategoryListViewModel(get(), get(), get(), get()) }
     viewModel { MenuViewModel(get()) }
+    viewModel { AvailabilityViewModel(get(), get()) }
+    viewModel { PromotionViewModel(get(), get()) }
 }

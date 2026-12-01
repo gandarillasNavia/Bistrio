@@ -7,6 +7,7 @@ import com.bistrio.app.menu.domain.model.Product
 import com.bistrio.app.menu.domain.model.ProductDraft
 import com.bistrio.app.menu.domain.model.ProductError
 import com.bistrio.app.menu.domain.model.ProductException
+import com.bistrio.app.menu.domain.model.Promotion
 import com.bistrio.app.menu.domain.repository.MenuRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,6 +35,8 @@ class SaveProductUseCaseTest {
         }
         override suspend fun setProductActive(id: String, active: Boolean): Result<Unit> = Result.success(Unit)
         override suspend fun setProductAvailable(id: String, available: Boolean): Result<Unit> = Result.success(Unit)
+        override suspend fun setProductPromotion(id: String, promotion: Promotion?): Result<Unit> =
+            Result.success(Unit)
     }
 
     private fun useCase(repo: FakeRepository, online: Boolean = true) =

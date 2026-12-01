@@ -15,7 +15,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -23,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.bistrio.app.core.presentation.BackButton
 import com.bistrio.app.core.presentation.CardGridCells
 import com.bistrio.app.core.presentation.LocalIsOnline
 import com.bistrio.app.core.presentation.UiError
@@ -39,7 +39,6 @@ import com.bistrio.app.resources.availability_empty_title
 import com.bistrio.app.resources.availability_sold_out
 import com.bistrio.app.resources.availability_title
 import com.bistrio.app.resources.availability_uncategorized
-import com.bistrio.app.resources.nav_back
 import com.bistrio.app.resources.state_error_generic
 import com.bistrio.app.resources.state_error_offline
 import com.bistrio.ds.components.BistrioCard
@@ -72,7 +71,7 @@ fun AvailabilityScreen(
         topBar = {
             BistrioTopBar(
                 title = stringResource(Res.string.availability_title),
-                navigationIcon = { TextButton(onClick = onBack) { Text(stringResource(Res.string.nav_back)) } }
+                navigationIcon = { BackButton(onBack) }
             )
         },
         snackbarHost = { SnackbarHost(snackbar) }
