@@ -35,7 +35,8 @@ service cloud.firestore {
     match /products/{id} {
       allow read: if true;
       allow create: if isAdmin() && auditOnCreate();
-      allow update: if auditOnUpdate() && (isAdmin() || (isStaff() && onlyChanges(['available','stock'].concat(audit()))));
+      allow update: if auditOnUpdate() && request.resource.data.get('stock', 0) >= 0
+                       && (isAdmin() || (isStaff() && onlyChanges(['available','stock','trackStock'].concat(audit()))));
       allow delete: if isAdmin();
     }
     match /categories/{id} {

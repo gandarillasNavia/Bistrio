@@ -14,6 +14,7 @@ fun ProductDto.toDomain(id: String) = Product(
     price = Money(priceCents),
     available = available,
     stock = stock,
+    trackStock = trackStock,
     thumbnailUrl = thumbnailUrl,
     imageUrl = imageUrl,
     active = active,

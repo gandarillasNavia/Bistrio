@@ -6,6 +6,7 @@ import com.bistrio.app.menu.data.datasource.remote.MenuRemoteDataSource
 import com.bistrio.app.menu.data.dto.ProductDto
 import com.bistrio.app.menu.data.mapper.toDomain
 import com.bistrio.app.menu.data.mapper.toDto
+import com.bistrio.app.menu.domain.model.InsufficientStockException
 import com.bistrio.app.menu.domain.model.Product
 import com.bistrio.app.menu.domain.model.ProductDraft
 import com.bistrio.app.menu.domain.model.Promotion
@@ -62,6 +63,23 @@ class MenuRepositoryImpl(
             )
         )
     }
+
+    override suspend fun setProductStock(id: String, trackStock: Boolean, stock: Int): Result<Unit> = suspendResult {
+        val current = remote.fetch(id) ?: throw NoSuchElementException("Product $id not found")
+        val audit = auditStamper.forUpdate(current)
+        remote.updateStock(id, trackStock, stock, audit.lastModifiedAt, audit.lastModifiedBy)
+    }
+
+    override suspend fun decrementStock(quantities: Map<String, Int>): Result<Unit> =
+        suspendResult {
+            try {
+                remote.decrementStock(quantities, auditStamper::forUpdate)
+            } catch (e: Exception) {
+                // Some platforms wrap what a transaction throws; hand back the original cause.
+                throw generateSequence<Throwable>(e) { it.cause }.filterIsInstance<InsufficientStockException>()
+                    .firstOrNull() ?: e
+            }
+        }
 
     private suspend fun create(draft: ProductDraft) {
         val audit = auditStamper.forCreate()

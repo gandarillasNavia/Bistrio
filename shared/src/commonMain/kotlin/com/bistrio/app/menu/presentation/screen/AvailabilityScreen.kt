@@ -14,6 +14,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -27,9 +28,13 @@ import com.bistrio.app.core.presentation.UiError
 import com.bistrio.app.core.presentation.ViewStateContent
 import com.bistrio.app.menu.domain.model.MenuSection
 import com.bistrio.app.menu.domain.model.Product
+import com.bistrio.app.menu.domain.model.isSoldOut
 import com.bistrio.app.menu.presentation.viewmodel.AvailabilityEffect
 import com.bistrio.app.menu.presentation.viewmodel.AvailabilityEvent
 import com.bistrio.app.menu.presentation.viewmodel.AvailabilityViewModel
+import com.bistrio.app.menu.presentation.viewmodel.StockEffect
+import com.bistrio.app.menu.presentation.viewmodel.StockEvent
+import com.bistrio.app.menu.presentation.viewmodel.StockViewModel
 import com.bistrio.app.resources.Res
 import com.bistrio.app.resources.nav_back
 import com.bistrio.app.resources.availability_available
@@ -40,6 +45,9 @@ import com.bistrio.app.resources.availability_title
 import com.bistrio.app.resources.availability_uncategorized
 import com.bistrio.app.resources.state_error_generic
 import com.bistrio.app.resources.state_error_offline
+import com.bistrio.app.resources.stock_change
+import com.bistrio.app.resources.stock_quantity
+import com.bistrio.app.resources.stock_track
 import com.bistrio.ds.components.BistrioBackButton
 import com.bistrio.ds.components.BistrioCard
 import com.bistrio.ds.components.BistrioTopBar
@@ -51,9 +59,11 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun AvailabilityScreen(
     onBack: () -> Unit,
-    viewModel: AvailabilityViewModel = koinViewModel()
+    viewModel: AvailabilityViewModel = koinViewModel(),
+    stockViewModel: StockViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsState()
+    val stockState by stockViewModel.state.collectAsState()
     val snackbar = remember { SnackbarHostState() }
     val offlineMessage = stringResource(Res.string.state_error_offline)
     val genericMessage = stringResource(Res.string.state_error_generic)
@@ -62,6 +72,15 @@ fun AvailabilityScreen(
         viewModel.effect.collect { effect ->
             when (effect) {
                 is AvailabilityEffect.ShowError ->
+                    snackbar.showSnackbar(if (effect.error == UiError.OFFLINE) offlineMessage else genericMessage)
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        stockViewModel.effect.collect { effect ->
+            when (effect) {
+                is StockEffect.ShowError ->
                     snackbar.showSnackbar(if (effect.error == UiError.OFFLINE) offlineMessage else genericMessage)
             }
         }
@@ -90,9 +109,17 @@ fun AvailabilityScreen(
             },
             modifier = Modifier.padding(padding)
         ) { sections ->
-            AvailabilityGrid(sections, state.updatingIds, viewModel::onEvent, Modifier.padding(padding))
+            AvailabilityGrid(
+                sections = sections,
+                updatingIds = state.updatingIds + stockState.updatingIds,
+                onEvent = viewModel::onEvent,
+                onStockEvent = stockViewModel::onEvent,
+                modifier = Modifier.padding(padding)
+            )
         }
     }
+
+    stockState.dialog?.let { StockDialog(it, stockViewModel::onEvent) }
 }
 
 @Composable
@@ -100,6 +127,7 @@ private fun AvailabilityGrid(
     sections: List<MenuSection>,
     updatingIds: Set<String>,
     onEvent: (AvailabilityEvent) -> Unit,
+    onStockEvent: (StockEvent) -> Unit,
     modifier: Modifier
 ) {
     val spacing = BistrioTheme.spacing
@@ -118,29 +146,63 @@ private fun AvailabilityGrid(
                 )
             }
             items(section.products, key = { it.id }) { product ->
-                AvailabilityCard(product, product.id in updatingIds, onEvent)
+                AvailabilityCard(product, product.id in updatingIds, onEvent, onStockEvent)
             }
         }
     }
 }
 
 @Composable
-private fun AvailabilityCard(product: Product, updating: Boolean, onEvent: (AvailabilityEvent) -> Unit) {
+private fun AvailabilityCard(
+    product: Product,
+    updating: Boolean,
+    onEvent: (AvailabilityEvent) -> Unit,
+    onStockEvent: (StockEvent) -> Unit
+) {
+    val enabled = LocalIsOnline.current && !updating
     BistrioCard(Modifier.fillMaxWidth()) {
         Text(product.name, style = MaterialTheme.typography.titleMedium)
         Text(product.price.format(), style = MaterialTheme.typography.bodyMedium)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            val label = if (product.available) Res.string.availability_available else Res.string.availability_sold_out
-            Text(stringResource(label), style = MaterialTheme.typography.labelLarge)
-            Switch(
-                checked = product.available,
-                onCheckedChange = { onEvent(AvailabilityEvent.OnToggle(product.id, it)) },
-                enabled = LocalIsOnline.current && !updating
-            )
+        SwitchRow(
+            label = stringResource(
+                if (product.isSoldOut) Res.string.availability_sold_out else Res.string.availability_available
+            ),
+            checked = product.available,
+            enabled = enabled,
+            onChange = { onEvent(AvailabilityEvent.OnToggle(product.id, it)) }
+        )
+        SwitchRow(
+            label = stringResource(Res.string.stock_track),
+            checked = product.trackStock,
+            enabled = enabled,
+            onChange = { onStockEvent(StockEvent.OnTrackChange(product, it)) }
+        )
+        if (product.trackStock) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    stringResource(Res.string.stock_quantity, product.stock),
+                    style = MaterialTheme.typography.bodyLarge
+                )
+                TextButton(onClick = { onStockEvent(StockEvent.OnOpen(product)) }, enabled = enabled) {
+                    Text(stringResource(Res.string.stock_change))
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun SwitchRow(label: String, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(label, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
     }
 }

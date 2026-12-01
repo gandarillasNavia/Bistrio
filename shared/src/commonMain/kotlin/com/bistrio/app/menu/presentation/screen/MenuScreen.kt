@@ -41,6 +41,7 @@ import com.bistrio.app.home.presentation.viewmodel.HomeEvent
 import com.bistrio.app.home.presentation.viewmodel.HomeViewModel
 import com.bistrio.app.menu.domain.model.MenuSection
 import com.bistrio.app.menu.domain.model.Product
+import com.bistrio.app.menu.domain.model.isSoldOut
 import com.bistrio.app.menu.domain.model.runningPromotion
 import com.bistrio.app.menu.domain.model.runningPromotions
 import com.bistrio.app.menu.presentation.viewmodel.MenuEvent
@@ -244,7 +245,7 @@ private fun MenuProductCard(product: Product, now: Long) {
             Text(product.description, style = MaterialTheme.typography.bodyMedium)
         }
         ProductPrice(product, now, Modifier.padding(top = spacing.small))
-        if (!product.available) SoldOutLabel(Modifier.padding(top = spacing.small))
+        if (product.isSoldOut) SoldOutLabel(Modifier.padding(top = spacing.small))
     }
 }
 
