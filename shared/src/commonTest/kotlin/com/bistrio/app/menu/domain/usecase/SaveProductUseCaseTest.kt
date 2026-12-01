@@ -35,6 +35,9 @@ class SaveProductUseCaseTest {
         }
         override suspend fun setProductActive(id: String, active: Boolean): Result<Unit> = Result.success(Unit)
         override suspend fun setProductAvailable(id: String, available: Boolean): Result<Unit> = Result.success(Unit)
+        override suspend fun setProductStock(id: String, trackStock: Boolean, stock: Int): Result<Unit> =
+            Result.success(Unit)
+        override suspend fun decrementStock(quantities: Map<String, Int>): Result<Unit> = Result.success(Unit)
         override suspend fun setProductPromotion(id: String, promotion: Promotion?): Result<Unit> =
             Result.success(Unit)
     }
