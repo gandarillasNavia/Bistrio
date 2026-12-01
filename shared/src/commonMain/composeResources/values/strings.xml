@@ -4,7 +4,7 @@
  Project: Bistrio
  Locale: es-BO, Spanish (Bolivia)
  Exported by: Mateoganav
- Exported at: Tue, 01 Dec 2026 16:30:28 -0400
+ Exported at: Tue, 01 Dec 2026 17:05:36 -0400
 -->
 <resources>
     <string name="app_name">Bistrio</string>
@@ -135,4 +135,10 @@
     <string name="menu_uncategorized">Sin categoría</string>
     <string name="menu_empty_title">El menú aún no está disponible</string>
     <string name="menu_empty_message">Vuelve a intentarlo en un momento.</string>
+    <string name="stock_track">Controlar cantidad</string>
+    <string name="stock_quantity">Cantidad: %1$d</string>
+    <string name="stock_change">Cambiar</string>
+    <string name="stock_dialog_title">Cantidad de %1$s</string>
+    <string name="stock_dialog_label">Unidades disponibles</string>
+    <string name="stock_error">Ingresa un número entero entre 0 y 9999</string>
 </resources>
