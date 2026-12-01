@@ -20,8 +20,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import com.bistrio.app.core.domain.time.BoliviaDate
 import com.bistrio.app.core.domain.time.currentTimeMillis
 import com.bistrio.app.core.presentation.CardGridCells
@@ -31,7 +29,6 @@ import com.bistrio.app.core.presentation.ViewStateContent
 import com.bistrio.app.menu.domain.model.Product
 import com.bistrio.app.menu.domain.model.Promotion
 import com.bistrio.app.menu.domain.model.PromotionStatus
-import com.bistrio.app.menu.domain.model.currentPrice
 import com.bistrio.app.menu.presentation.viewmodel.PromotionEffect
 import com.bistrio.app.menu.presentation.viewmodel.PromotionEvent
 import com.bistrio.app.menu.presentation.viewmodel.PromotionViewModel
@@ -170,7 +167,7 @@ private fun ProductCard(
     val online = LocalIsOnline.current
     BistrioCard(Modifier.fillMaxWidth()) {
         Text(product.name, style = MaterialTheme.typography.titleMedium)
-        PriceLine(product, now)
+        ProductPrice(product, now)
         PromotionLabel(product.promotion, now)
         if (categoryName != null) {
             Text(
@@ -208,29 +205,6 @@ private fun ProductCard(
             TextButton(onClick = { onEvent(ProductListEvent.OnReactivateClick(product)) }, enabled = online) {
                 Text(stringResource(Res.string.products_reactivate))
             }
-        }
-    }
-}
-
-@Composable
-private fun PriceLine(product: Product, now: Long) {
-    val current = product.currentPrice(now)
-    if (current == product.price) {
-        Text(product.price.format(), style = MaterialTheme.typography.bodyLarge)
-    } else {
-        Column {
-            Text(
-                product.price.format(),
-                style = MaterialTheme.typography.bodyMedium,
-                textDecoration = TextDecoration.LineThrough,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                current.format(),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
-            )
         }
     }
 }

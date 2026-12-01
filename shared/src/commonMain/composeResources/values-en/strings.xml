@@ -4,7 +4,7 @@
  Project: Bistrio
  Locale: en-US, English (USA)
  Exported by: Mateoganav
- Exported at: Mon, 30 Nov 2026 22:42:23 -0400
+ Exported at: Tue, 01 Dec 2026 16:30:29 -0400
 -->
 <resources>
     <string name="app_name">Bistrio</string>
@@ -128,4 +128,11 @@
     <string name="promotion_discount_value">Discount: %1$s</string>
     <string name="promotion_pick_date">Pick a date</string>
     <string name="promotion_pick_accept">OK</string>
+    <string name="menu_title">Menu</string>
+    <string name="menu_promotions_title">Promotions</string>
+    <string name="menu_promo_until">Until %1$s</string>
+    <string name="menu_sold_out">Sold out</string>
+    <string name="menu_uncategorized">Uncategorized</string>
+    <string name="menu_empty_title">The menu is not available yet</string>
+    <string name="menu_empty_message">Please try again in a moment.</string>
 </resources>
