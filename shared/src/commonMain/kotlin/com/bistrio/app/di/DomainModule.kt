@@ -10,6 +10,7 @@ import com.bistrio.app.core.domain.usecase.RequireOnlineUseCase
 import com.bistrio.app.menu.domain.usecase.DeleteCategoryUseCase
 import com.bistrio.app.menu.domain.usecase.GetProductUseCase
 import com.bistrio.app.menu.domain.usecase.ObserveCategoriesUseCase
+import com.bistrio.app.menu.domain.usecase.DecrementStockUseCase
 import com.bistrio.app.menu.domain.usecase.ObserveMenuUseCase
 import com.bistrio.app.menu.domain.usecase.ObserveAllProductsUseCase
 import com.bistrio.app.menu.domain.usecase.RemoveProductPromotionUseCase
@@ -19,6 +20,7 @@ import com.bistrio.app.menu.domain.usecase.SaveProductUseCase
 import com.bistrio.app.menu.domain.usecase.SetProductActiveUseCase
 import com.bistrio.app.menu.domain.usecase.SetProductAvailableUseCase
 import com.bistrio.app.menu.domain.usecase.SetProductPromotionUseCase
+import com.bistrio.app.menu.domain.usecase.SetProductStockUseCase
 import com.bistrio.app.menu.domain.usecase.ValidateProductUseCase
 import org.koin.dsl.module
 
@@ -38,6 +40,8 @@ val domainModule = module {
     factory { SetProductAvailableUseCase(get(), get()) }
     factory { SetProductPromotionUseCase(get(), get()) }
     factory { RemoveProductPromotionUseCase(get(), get()) }
+    factory { SetProductStockUseCase(get(), get()) }
+    factory { DecrementStockUseCase(get(), get()) }
     factory { ObserveCategoriesUseCase(get()) }
     factory { ObserveMenuUseCase(get(), get()) }
     factory { SaveCategoryUseCase(get(), get()) }
