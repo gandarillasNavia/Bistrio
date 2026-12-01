@@ -8,8 +8,8 @@ import kotlin.test.assertNull
 class PromotionTest {
     private val promotion = Promotion(discountPct = 20, from = 1_000, to = 2_000, active = true)
 
-    private fun product(price: Long, promotion: Promotion?) = Product(
-        id = "p1", name = "Café", description = "", categoryId = "c1", price = Money(price),
+    private fun product(promotion: Promotion?) = Product(
+        id = "p1", name = "Café", description = "", categoryId = "c1", price = Money(1_250),
         available = true, stock = 0, thumbnailUrl = "", imageUrl = "", active = true, promotion = promotion
     )
 
@@ -31,17 +31,17 @@ class PromotionTest {
 
     @Test
     fun currentPrice_usesPromotionOnlyWhileRunning() {
-        val item = product(1_250, promotion)
+        val item = product(promotion)
         assertEquals(Money(1_000), item.currentPrice(1_500))
         assertEquals(Money(1_250), item.currentPrice(500))
         assertEquals(Money(1_250), item.currentPrice(3_000))
-        assertEquals(Money(1_250), product(1_250, promotion.copy(active = false)).currentPrice(1_500))
-        assertEquals(Money(1_250), product(1_250, null).currentPrice(1_500))
+        assertEquals(Money(1_250), product(promotion.copy(active = false)).currentPrice(1_500))
+        assertEquals(Money(1_250), product(null).currentPrice(1_500))
     }
 
     @Test
     fun runningPromotion_isNullOutsideTheWindow() {
-        assertNull(product(1_250, promotion).runningPromotion(3_000))
-        assertEquals(promotion, product(1_250, promotion).runningPromotion(1_500))
+        assertNull(product(promotion).runningPromotion(3_000))
+        assertEquals(promotion, product(promotion).runningPromotion(1_500))
     }
 }
