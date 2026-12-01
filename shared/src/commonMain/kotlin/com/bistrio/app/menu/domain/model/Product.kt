@@ -13,4 +13,5 @@ data class Product(
     val thumbnailUrl: String,
     val imageUrl: String,
     val active: Boolean,
+    val promotion: Promotion? = null
 )

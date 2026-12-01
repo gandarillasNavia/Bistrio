@@ -6,6 +6,7 @@ import com.bistrio.app.menu.domain.model.Category
 import com.bistrio.app.menu.domain.model.CategoryDraft
 import com.bistrio.app.menu.domain.model.Product
 import com.bistrio.app.menu.domain.model.ProductDraft
+import com.bistrio.app.menu.domain.model.Promotion
 import com.bistrio.app.menu.domain.repository.CategoryRepository
 import com.bistrio.app.menu.domain.repository.MenuRepository
 import kotlinx.coroutines.flow.Flow
@@ -41,10 +42,15 @@ class FakeCategoryRepository(initial: List<Category> = emptyList()) : CategoryRe
 
 class FakeMenuRepository(private val products: List<Product> = emptyList()) : MenuRepository {
     var availability: Pair<String, Boolean>? = null
+    var promotion: Pair<String, Promotion?>? = null
     override fun observeAllProducts(): Flow<List<Product>> = flowOf(products)
     override suspend fun getProduct(id: String): Result<Product> = Result.failure(NoSuchElementException())
     override suspend fun saveProduct(draft: ProductDraft): Result<Unit> = Result.success(Unit)
     override suspend fun setProductActive(id: String, active: Boolean): Result<Unit> = Result.success(Unit)
+    override suspend fun setProductPromotion(id: String, promotion: Promotion?): Result<Unit> {
+        this.promotion = id to promotion
+        return Result.success(Unit)
+    }
     override suspend fun setProductAvailable(id: String, available: Boolean): Result<Unit> {
         availability = id to available
         return Result.success(Unit)

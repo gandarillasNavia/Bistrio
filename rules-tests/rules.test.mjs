@@ -125,3 +125,11 @@ test('disponibilidad: el personal cambia solo available con auditoría; el clien
   await assertFails(updateDoc(doc(as('cust1'), 'products/p1'), { available: false, ...touch('cust1') }));
   await assertSucceeds(updateDoc(doc(as('admin1'), 'products/p1'), { available: true, ...touch('admin1', 3000) }));
 });
+
+test('promociones: solo el administrador define la promoción del producto', async () => {
+  const promotion = { discountPct: 20, from: 1000, to: 5000, active: true };
+  await assertFails(updateDoc(doc(as('staff1'), 'products/p1'), { promotion, ...touch('staff1') }));
+  await assertFails(updateDoc(doc(as('cust1'), 'products/p1'), { promotion, ...touch('cust1') }));
+  await assertSucceeds(updateDoc(doc(as('admin1'), 'products/p1'), { promotion, ...touch('admin1', 3000) }));
+  await assertSucceeds(updateDoc(doc(as('admin1'), 'products/p1'), { promotion: null, ...touch('admin1', 4000) }));
+});

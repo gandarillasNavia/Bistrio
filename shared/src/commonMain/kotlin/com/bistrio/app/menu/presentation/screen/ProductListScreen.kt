@@ -20,11 +20,21 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.text.style.TextDecoration
+import com.bistrio.app.core.domain.time.BoliviaDate
+import com.bistrio.app.core.domain.time.currentTimeMillis
 import com.bistrio.app.core.presentation.CardGridCells
 import com.bistrio.app.core.presentation.LocalIsOnline
 import com.bistrio.app.core.presentation.UiError
 import com.bistrio.app.core.presentation.ViewStateContent
 import com.bistrio.app.menu.domain.model.Product
+import com.bistrio.app.menu.domain.model.Promotion
+import com.bistrio.app.menu.domain.model.PromotionStatus
+import com.bistrio.app.menu.domain.model.currentPrice
+import com.bistrio.app.menu.presentation.viewmodel.PromotionEffect
+import com.bistrio.app.menu.presentation.viewmodel.PromotionEvent
+import com.bistrio.app.menu.presentation.viewmodel.PromotionViewModel
 import com.bistrio.app.menu.presentation.viewmodel.ProductListEffect
 import com.bistrio.app.menu.presentation.viewmodel.ProductListEvent
 import com.bistrio.app.menu.presentation.viewmodel.ProductListViewModel
@@ -42,6 +52,11 @@ import com.bistrio.app.resources.products_empty_title
 import com.bistrio.app.resources.products_inactive_label
 import com.bistrio.app.resources.products_reactivate
 import com.bistrio.app.resources.products_title
+import com.bistrio.app.resources.promotion_button
+import com.bistrio.app.resources.promotion_label_expired
+import com.bistrio.app.resources.promotion_label_paused
+import com.bistrio.app.resources.promotion_label_running
+import com.bistrio.app.resources.promotion_label_scheduled
 import com.bistrio.app.resources.state_error_generic
 import com.bistrio.app.resources.state_error_offline
 import com.bistrio.ds.components.BistrioCard
@@ -56,9 +71,12 @@ import org.koin.compose.viewmodel.koinViewModel
 fun ProductListScreen(
     onBack: () -> Unit,
     onOpenForm: (String?) -> Unit,
-    viewModel: ProductListViewModel = koinViewModel()
+    viewModel: ProductListViewModel = koinViewModel(),
+    promotionViewModel: PromotionViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsState()
+    val promotionState by promotionViewModel.state.collectAsState()
+    val now = remember { currentTimeMillis() }
     val snackbar = remember { SnackbarHostState() }
     val offlineMessage = stringResource(Res.string.state_error_offline)
     val genericMessage = stringResource(Res.string.state_error_generic)
@@ -68,6 +86,15 @@ fun ProductListScreen(
             when (effect) {
                 is ProductListEffect.NavigateToForm -> onOpenForm(effect.productId)
                 is ProductListEffect.ShowError ->
+                    snackbar.showSnackbar(if (effect.error == UiError.OFFLINE) offlineMessage else genericMessage)
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        promotionViewModel.effect.collect { effect ->
+            when (effect) {
+                is PromotionEffect.ShowError ->
                     snackbar.showSnackbar(if (effect.error == UiError.OFFLINE) offlineMessage else genericMessage)
             }
         }
@@ -99,19 +126,22 @@ fun ProductListScreen(
                     )
                 }
             ) { products ->
-                ProductGrid(products, state.categoryNames, viewModel::onEvent)
+                ProductGrid(products, state.categoryNames, now, viewModel::onEvent, promotionViewModel::onEvent)
             }
         }
     }
 
     state.pendingDeactivation?.let { DeactivateDialog(viewModel::onEvent) }
+    promotionState.dialog?.let { PromotionDialog(it, promotionViewModel::onEvent) }
 }
 
 @Composable
 private fun ProductGrid(
     products: List<Product>,
     categoryNames: Map<String, String>,
-    onEvent: (ProductListEvent) -> Unit
+    now: Long,
+    onEvent: (ProductListEvent) -> Unit,
+    onPromotionEvent: (PromotionEvent) -> Unit
 ) {
     val spacing = BistrioTheme.spacing
     LazyVerticalGrid(
@@ -120,16 +150,25 @@ private fun ProductGrid(
         verticalArrangement = Arrangement.spacedBy(spacing.medium),
         horizontalArrangement = Arrangement.spacedBy(spacing.medium)
     ) {
-        items(products, key = { it.id }) { product -> ProductCard(product, categoryNames[product.categoryId], onEvent) }
+        items(products, key = { it.id }) { product ->
+            ProductCard(product, categoryNames[product.categoryId], now, onEvent, onPromotionEvent)
+        }
     }
 }
 
 @Composable
-private fun ProductCard(product: Product, categoryName: String?, onEvent: (ProductListEvent) -> Unit) {
+private fun ProductCard(
+    product: Product,
+    categoryName: String?,
+    now: Long,
+    onEvent: (ProductListEvent) -> Unit,
+    onPromotionEvent: (PromotionEvent) -> Unit
+) {
     val online = LocalIsOnline.current
     BistrioCard(Modifier.fillMaxWidth()) {
         Text(product.name, style = MaterialTheme.typography.titleMedium)
-        Text(product.price.format(), style = MaterialTheme.typography.bodyLarge)
+        PriceLine(product, now)
+        PromotionLabel(product.promotion, now)
         if (categoryName != null) {
             Text(
                 categoryName,
@@ -152,6 +191,9 @@ private fun ProductCard(product: Product, categoryName: String?, onEvent: (Produ
                 color = MaterialTheme.colorScheme.error
             )
         }
+        TextButton(onClick = { onPromotionEvent(PromotionEvent.OnOpen(product)) }) {
+            Text(stringResource(Res.string.promotion_button))
+        }
         TextButton(onClick = { onEvent(ProductListEvent.OnEditClick(product)) }) {
             Text(stringResource(Res.string.products_edit))
         }
@@ -165,6 +207,39 @@ private fun ProductCard(product: Product, categoryName: String?, onEvent: (Produ
             }
         }
     }
+}
+
+@Composable
+private fun PriceLine(product: Product, now: Long) {
+    val current = product.currentPrice(now)
+    if (current == product.price) {
+        Text(product.price.format(), style = MaterialTheme.typography.bodyLarge)
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(BistrioTheme.spacing.small)) {
+            Text(
+                product.price.format(),
+                style = MaterialTheme.typography.bodyMedium,
+                textDecoration = TextDecoration.LineThrough,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(current.format(), style = MaterialTheme.typography.titleMedium)
+        }
+    }
+}
+
+@Composable
+private fun PromotionLabel(promotion: Promotion?, now: Long) {
+    if (promotion == null) return
+    val discount = "-${promotion.discountPct}%"
+    val label = when (promotion.statusAt(now)) {
+        PromotionStatus.RUNNING ->
+            stringResource(Res.string.promotion_label_running, discount, BoliviaDate.format(promotion.to))
+        PromotionStatus.PAUSED -> stringResource(Res.string.promotion_label_paused, discount)
+        PromotionStatus.SCHEDULED ->
+            stringResource(Res.string.promotion_label_scheduled, discount, BoliviaDate.format(promotion.from))
+        PromotionStatus.EXPIRED -> stringResource(Res.string.promotion_label_expired, discount)
+    }
+    Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
 }
 
 @Composable

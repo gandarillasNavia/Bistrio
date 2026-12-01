@@ -14,6 +14,7 @@ data class ProductDto(
     val thumbnailUrl: String = "",
     val imageUrl: String = "",
     val active: Boolean = true,
+    val promotion: PromotionDto? = null,
     override val createdAt: Long,
     override val createdBy: String,
     override val lastModifiedAt: Long,
