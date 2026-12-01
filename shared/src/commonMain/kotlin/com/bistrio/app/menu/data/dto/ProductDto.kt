@@ -11,6 +11,7 @@ data class ProductDto(
     val categoryId: String = "",
     val available: Boolean = true,
     val stock: Int = 0,
+    val trackStock: Boolean = false,
     val thumbnailUrl: String = "",
     val imageUrl: String = "",
     val active: Boolean = true,

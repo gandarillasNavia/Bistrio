@@ -4,7 +4,7 @@
  Project: Bistrio
  Locale: en-US, English (USA)
  Exported by: Mateoganav
- Exported at: Tue, 01 Dec 2026 16:30:29 -0400
+ Exported at: Tue, 01 Dec 2026 17:05:36 -0400
 -->
 <resources>
     <string name="app_name">Bistrio</string>
@@ -135,4 +135,10 @@
     <string name="menu_uncategorized">Uncategorized</string>
     <string name="menu_empty_title">The menu is not available yet</string>
     <string name="menu_empty_message">Please try again in a moment.</string>
+    <string name="stock_track">Track quantity</string>
+    <string name="stock_quantity">Quantity: %1$d</string>
+    <string name="stock_change">Change</string>
+    <string name="stock_dialog_title">Quantity of %1$s</string>
+    <string name="stock_dialog_label">Units available</string>
+    <string name="stock_error">Enter a whole number between 0 and 9999</string>
 </resources>

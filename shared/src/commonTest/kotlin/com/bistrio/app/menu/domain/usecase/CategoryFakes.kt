@@ -43,6 +43,9 @@ class FakeCategoryRepository(initial: List<Category> = emptyList()) : CategoryRe
 class FakeMenuRepository(private val products: List<Product> = emptyList()) : MenuRepository {
     var availability: Pair<String, Boolean>? = null
     var promotion: Pair<String, Promotion?>? = null
+    var stock: Triple<String, Boolean, Int>? = null
+    var decremented: Map<String, Int>? = null
+    var decrementResult: Result<Unit> = Result.success(Unit)
     override fun observeAllProducts(): Flow<List<Product>> = flowOf(products)
     override suspend fun getProduct(id: String): Result<Product> = Result.failure(NoSuchElementException())
     override suspend fun saveProduct(draft: ProductDraft): Result<Unit> = Result.success(Unit)
@@ -54,6 +57,14 @@ class FakeMenuRepository(private val products: List<Product> = emptyList()) : Me
     override suspend fun setProductAvailable(id: String, available: Boolean): Result<Unit> {
         availability = id to available
         return Result.success(Unit)
+    }
+    override suspend fun setProductStock(id: String, trackStock: Boolean, stock: Int): Result<Unit> {
+        this.stock = Triple(id, trackStock, stock)
+        return Result.success(Unit)
+    }
+    override suspend fun decrementStock(quantities: Map<String, Int>): Result<Unit> {
+        decremented = quantities
+        return decrementResult
     }
 }
 

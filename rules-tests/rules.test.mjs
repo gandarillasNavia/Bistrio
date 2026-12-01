@@ -133,3 +133,13 @@ test('promociones: solo el administrador define la promoción del producto', asy
   await assertSucceeds(updateDoc(doc(as('admin1'), 'products/p1'), { promotion, ...touch('admin1', 3000) }));
   await assertSucceeds(updateDoc(doc(as('admin1'), 'products/p1'), { promotion: null, ...touch('admin1', 4000) }));
 });
+
+test('cantidad: el personal controla stock y trackStock; el cliente no; nunca negativa', async () => {
+  const tracking = { trackStock: true, stock: 8 };
+  await assertSucceeds(updateDoc(doc(as('staff1'), 'products/p1'), { ...tracking, ...touch('staff1') }));
+  await assertSucceeds(updateDoc(doc(as('staff1'), 'products/p1'), { stock: 7, ...touch('staff1', 3000) }));
+  await assertFails(updateDoc(doc(as('staff1'), 'products/p1'), { stock: -1, ...touch('staff1', 4000) }));
+  await assertFails(updateDoc(doc(as('staff1'), 'products/p1'), { stock: 5, priceCents: 1, ...touch('staff1', 4000) }));
+  await assertFails(updateDoc(doc(as('cust1'), 'products/p1'), { stock: 0, ...touch('cust1', 4000) }));
+  await assertSucceeds(updateDoc(doc(as('admin1'), 'products/p1'), { stock: 20, ...touch('admin1', 5000) }));
+});
