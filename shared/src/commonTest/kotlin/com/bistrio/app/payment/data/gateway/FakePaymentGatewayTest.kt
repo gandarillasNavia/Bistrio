@@ -1,6 +1,7 @@
 package com.bistrio.app.payment.data.gateway
 
 import com.bistrio.app.payment.domain.model.PaymentStatus
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
@@ -9,7 +10,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class FakePaymentGatewayTest {
@@ -26,32 +26,32 @@ class FakePaymentGatewayTest {
     @Test
     fun paidScenario_goesFromPendingToPaid() = runTest {
         val gateway = gateway(PaymentScenario.PAID)
-        val id = gateway.createCharge("o1").getOrThrow().chargeId
-        assertEquals(listOf(PaymentStatus.PENDING, PaymentStatus.PAID), gateway.observeStatus(id).toList())
+        gateway.createCharge("o1")
+        assertEquals(listOf(PaymentStatus.PENDING, PaymentStatus.PAID), gateway.observeStatus("o1").toList())
     }
 
     @Test
     fun expiredScenario_goesFromPendingToExpired() = runTest {
         val gateway = gateway(PaymentScenario.EXPIRED)
-        val id = gateway.createCharge("o1").getOrThrow().chargeId
-        assertEquals(listOf(PaymentStatus.PENDING, PaymentStatus.EXPIRED), gateway.observeStatus(id).toList())
+        gateway.createCharge("o1")
+        assertEquals(listOf(PaymentStatus.PENDING, PaymentStatus.EXPIRED), gateway.observeStatus("o1").toList())
     }
 
     @Test
     fun failedScenario_goesFromPendingToFailed() = runTest {
         val gateway = gateway(PaymentScenario.FAILED)
-        val id = gateway.createCharge("o1").getOrThrow().chargeId
-        assertEquals(listOf(PaymentStatus.PENDING, PaymentStatus.FAILED), gateway.observeStatus(id).toList())
+        gateway.createCharge("o1")
+        assertEquals(listOf(PaymentStatus.PENDING, PaymentStatus.FAILED), gateway.observeStatus("o1").toList())
     }
 
     @Test
     fun cancelBeforeItResolves_endsInCancelled() = runTest {
         val gateway = gateway(PaymentScenario.PAID)
-        val id = gateway.createCharge("o1").getOrThrow().chargeId
+        gateway.createCharge("o1")
         val seen = mutableListOf<PaymentStatus>()
-        val job = launch { gateway.observeStatus(id).toList(seen) }
+        val job = launch { gateway.observeStatus("o1").toList(seen) }
         advanceTimeBy(500)
-        assertTrue(gateway.cancel(id).isSuccess)
+        assertTrue(gateway.cancel("o1").isSuccess)
         job.join()
         assertEquals(listOf(PaymentStatus.PENDING, PaymentStatus.CANCELLED), seen)
     }
@@ -59,23 +59,25 @@ class FakePaymentGatewayTest {
     @Test
     fun cancelAfterItWasPaid_fails() = runTest {
         val gateway = gateway(PaymentScenario.PAID)
-        val id = gateway.createCharge("o1").getOrThrow().chargeId
-        gateway.observeStatus(id).toList()
-        assertTrue(gateway.cancel(id).isFailure)
+        gateway.createCharge("o1")
+        gateway.observeStatus("o1").toList()
+        assertTrue(gateway.cancel("o1").isFailure)
     }
 
     @Test
-    fun unknownCharge_failsToCancelAndToObserve() = runTest {
+    fun orderWithoutCharge_failsToCancelAndToObserve() = runTest {
         val gateway = gateway(PaymentScenario.PAID)
         assertTrue(gateway.cancel("nope").isFailure)
         assertTrue(runCatching { gateway.observeStatus("nope").toList() }.isFailure)
     }
 
     @Test
-    fun everyChargeGetsItsOwnId() = runTest {
-        val gateway = gateway(PaymentScenario.PAID)
-        val first = gateway.createCharge("o1").getOrThrow().chargeId
-        val second = gateway.createCharge("o1").getOrThrow().chargeId
-        assertFalse(first == second)
+    fun askingAgainForTheSameOrder_givesANewQrAndRestartsAsPending() = runTest {
+        val gateway = gateway(PaymentScenario.EXPIRED)
+        val first = gateway.createCharge("o1").getOrThrow()
+        gateway.observeStatus("o1").toList()
+        val second = gateway.createCharge("o1").getOrThrow()
+        assertFalse(first.qrId == second.qrId)
+        assertEquals(PaymentStatus.PENDING, gateway.observeStatus("o1").toList().first())
     }
 }

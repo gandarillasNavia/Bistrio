@@ -19,6 +19,7 @@ import com.bistrio.app.menu.presentation.screen.GuestMenuScreen
 import com.bistrio.app.menu.presentation.screen.ProductFormScreen
 import com.bistrio.app.menu.presentation.screen.ProductListScreen
 import com.bistrio.app.order.presentation.screen.CartScreen
+import com.bistrio.app.payment.presentation.screen.PaymentScreen
 import com.bistrio.app.order.presentation.viewmodel.CartEvent
 import com.bistrio.app.order.presentation.viewmodel.CartViewModel
 import org.koin.compose.viewmodel.koinViewModel
@@ -60,7 +61,21 @@ fun AppNavHost() {
                 cartViewModel = cartViewModel
             )
         }
-        composable<NavRoute.Cart> { CartScreen(onBack = { nav.popBackStack() }, viewModel = cartViewModel) }
+        composable<NavRoute.Cart> {
+            CartScreen(
+                onBack = { nav.popBackStack() },
+                onOrderPlaced = { orderId ->
+                    nav.navigate(NavRoute.Payment(orderId)) { popUpTo<NavRoute.Cart> { inclusive = true } }
+                },
+                viewModel = cartViewModel
+            )
+        }
+        composable<NavRoute.Payment> { entry ->
+            PaymentScreen(
+                orderId = entry.toRoute<NavRoute.Payment>().orderId,
+                onDone = { nav.popBackStack(NavRoute.CustomerHome, inclusive = false) }
+            )
+        }
         composable<NavRoute.StaffHome> {
             HomeScreen(
                 role = Role.STAFF,

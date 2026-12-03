@@ -152,4 +152,22 @@
     <string name="cart_note_label">Nota para el pedido (opcional)</string>
     <string name="cart_note_counter">%1$d/%2$d</string>
     <string name="cart_total">Total</string>
+    <string name="cart_confirm">Confirmar pedido</string>
+    <string name="payment_title">Pagar pedido</string>
+    <string name="payment_amount">Monto a pagar</string>
+    <string name="payment_scan_hint">Paga desde la app de tu banco escaneando este QR.</string>
+    <string name="payment_time_left">Vence en %1$s</string>
+    <string name="payment_waiting">Esperando el pago…</string>
+    <string name="payment_qr_description">Código QR para pagar el pedido</string>
+    <string name="payment_cancel_order">Cancelar pedido</string>
+    <string name="payment_back_to_menu">Volver al menú</string>
+    <string name="payment_new_qr">Generar nuevo QR</string>
+    <string name="payment_paid_title">¡Pedido confirmado!</string>
+    <string name="payment_paid_message">Recibimos tu pago y tu pedido quedó confirmado.</string>
+    <string name="payment_expired_title">El QR venció</string>
+    <string name="payment_expired_message">Genera un nuevo QR para pagar tu pedido.</string>
+    <string name="payment_failed_title">No se pudo completar el pago</string>
+    <string name="payment_failed_message">Puedes intentarlo de nuevo con un nuevo QR.</string>
+    <string name="payment_cancelled_title">Pedido cancelado</string>
+    <string name="payment_cancelled_message">Tu pedido fue cancelado y no se hizo ningún cobro.</string>
 </resources>

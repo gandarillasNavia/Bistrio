@@ -19,6 +19,9 @@ import com.bistrio.app.menu.data.repository.CategoryRepositoryImpl
 import com.bistrio.app.menu.data.repository.MenuRepositoryImpl
 import com.bistrio.app.menu.domain.repository.CategoryRepository
 import com.bistrio.app.menu.domain.repository.MenuRepository
+import com.bistrio.app.order.data.datasource.remote.OrderRemoteDataSource
+import com.bistrio.app.order.data.repository.OrderRepositoryImpl
+import com.bistrio.app.order.domain.repository.OrderRepository
 import com.bistrio.app.payment.data.gateway.FakePaymentGateway
 import com.bistrio.app.payment.domain.gateway.PaymentGateway
 import org.koin.dsl.module
@@ -36,5 +39,7 @@ val dataModule = module {
     single<MenuRepository> { MenuRepositoryImpl(get(), get()) }
     single { CategoryRemoteDataSource() }
     single<CategoryRepository> { CategoryRepositoryImpl(get(), get()) }
+    single { OrderRemoteDataSource() }
+    single<OrderRepository> { OrderRepositoryImpl(get(), get(), get()) }
     single<PaymentGateway> { FakePaymentGateway() }
 }
