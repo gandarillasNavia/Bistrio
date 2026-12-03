@@ -30,13 +30,12 @@ class FakePaymentGateway(
 
     override suspend fun createCharge(orderId: String): Result<PaymentCharge> {
         counter += 1
-        val chargeId = "fake-$orderId-$counter"
-        statuses[chargeId] = MutableStateFlow(PaymentStatus.PENDING)
-        return Result.success(PaymentCharge(chargeId, TEST_QR_BASE64, now() + CHARGE_LIFETIME_MILLIS))
+        statuses[orderId] = MutableStateFlow(PaymentStatus.PENDING)
+        return Result.success(PaymentCharge("fake-$orderId-$counter", TEST_QR_BASE64, now() + CHARGE_LIFETIME_MILLIS))
     }
 
-    override fun observeStatus(chargeId: String): Flow<PaymentStatus> {
-        val state = statuses[chargeId] ?: return flow { throw PaymentException("Unknown charge $chargeId") }
+    override fun observeStatus(orderId: String): Flow<PaymentStatus> {
+        val state = statuses[orderId] ?: return flow { throw PaymentException("No charge for order $orderId") }
         return flow {
             coroutineScope {
                 val timer = launch {
@@ -54,12 +53,12 @@ class FakePaymentGateway(
         }
     }
 
-    override suspend fun cancel(chargeId: String): Result<Unit> {
-        val state = statuses[chargeId] ?: return Result.failure(PaymentException("Unknown charge $chargeId"))
+    override suspend fun cancel(orderId: String): Result<Unit> {
+        val state = statuses[orderId] ?: return Result.failure(PaymentException("No charge for order $orderId"))
         return if (state.compareAndSet(PaymentStatus.PENDING, PaymentStatus.CANCELLED)) {
             Result.success(Unit)
         } else {
-            Result.failure(PaymentException("The charge is already ${state.value}"))
+            Result.failure(PaymentException("The payment is already ${state.value}"))
         }
     }
 

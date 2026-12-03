@@ -9,4 +9,5 @@ sealed interface CartEvent {
     data class OnRemove(val productId: String) : CartEvent
     data class OnNoteChange(val text: String) : CartEvent
     data object OnClear : CartEvent
+    data object OnConfirm : CartEvent
 }

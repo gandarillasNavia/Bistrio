@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.Flow
 interface PaymentGateway {
     suspend fun createCharge(orderId: String): Result<PaymentCharge>
 
-    fun observeStatus(chargeId: String): Flow<PaymentStatus>
+    fun observeStatus(orderId: String): Flow<PaymentStatus>
 
-    suspend fun cancel(chargeId: String): Result<Unit>
+    suspend fun cancel(orderId: String): Result<Unit>
 }

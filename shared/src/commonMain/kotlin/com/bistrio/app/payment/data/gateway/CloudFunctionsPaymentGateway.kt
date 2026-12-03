@@ -1,12 +1,9 @@
 package com.bistrio.app.payment.data.gateway
 
 import com.bistrio.app.core.data.suspendResult
-import com.bistrio.app.payment.data.dto.ChargeIdDto
-import com.bistrio.app.payment.data.dto.PaymentChargeDto
-import com.bistrio.app.payment.data.dto.PaymentDto
-import com.bistrio.app.payment.data.dto.PaymentRequestDto
+import com.bistrio.app.payment.data.dto.OrderRequestDto
+import com.bistrio.app.payment.data.dto.QrChargeDto
 import com.bistrio.app.payment.data.dto.toDomain
-import com.bistrio.app.payment.data.dto.toStatus
 import com.bistrio.app.payment.domain.gateway.PaymentGateway
 import com.bistrio.app.payment.domain.model.PaymentCharge
 import com.bistrio.app.payment.domain.model.PaymentStatus
@@ -16,31 +13,44 @@ import dev.gitlive.firebase.functions.functions
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.transformWhile
+import kotlinx.serialization.Serializable
 
 class CloudFunctionsPaymentGateway : PaymentGateway {
-    private val payments get() = Firebase.firestore.collection("payments")
+    private val orders get() = Firebase.firestore.collection("orders")
 
     override suspend fun createCharge(orderId: String): Result<PaymentCharge> = suspendResult {
         Firebase.functions.httpsCallable(CREATE_FUNCTION)
-            .invoke(PaymentRequestDto(orderId))
-            .data<PaymentChargeDto>()
+            .invoke(OrderRequestDto(orderId))
+            .data<QrChargeDto>()
             .toDomain()
     }
 
-    override fun observeStatus(chargeId: String): Flow<PaymentStatus> =
-        payments.document(chargeId).snapshots
-            .map { snapshot -> if (snapshot.exists) snapshot.data<PaymentDto>().toStatus() else PaymentStatus.PENDING }
+    override fun observeStatus(orderId: String): Flow<PaymentStatus> =
+        orders.document(orderId).snapshots
+            .map { snapshot ->
+                if (snapshot.exists) snapshot.data<OrderStatusDto>().toPaymentStatus() else PaymentStatus.PENDING
+            }
             .transformWhile { status ->
                 emit(status)
                 !status.isFinal
             }
 
-    override suspend fun cancel(chargeId: String): Result<Unit> =
-        suspendResult { Firebase.functions.httpsCallable(CANCEL_FUNCTION).invoke(ChargeIdDto(chargeId)) }
+    override suspend fun cancel(orderId: String): Result<Unit> =
+        suspendResult { Firebase.functions.httpsCallable(CANCEL_FUNCTION).invoke(OrderRequestDto(orderId)) }
             .map { }
 
     private companion object {
-        const val CREATE_FUNCTION = "createPayment"
-        const val CANCEL_FUNCTION = "cancelPayment"
+        const val CREATE_FUNCTION = "createQrCharge"
+        const val CANCEL_FUNCTION = "cancelQrCharge"
     }
+}
+
+@Serializable
+private data class OrderStatusDto(val status: String = "")
+
+private fun OrderStatusDto.toPaymentStatus(): PaymentStatus = when (status) {
+    "CONFIRMED", "IN_PREPARATION", "READY", "DELIVERED" -> PaymentStatus.PAID
+    "CANCELLED" -> PaymentStatus.CANCELLED
+    "REJECTED" -> PaymentStatus.FAILED
+    else -> PaymentStatus.PENDING
 }
