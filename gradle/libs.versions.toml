@@ -34,6 +34,7 @@ firebase-auth = { module = "dev.gitlive:firebase-auth", version.ref = "firebaseK
 firebase-database = { module = "dev.gitlive:firebase-database", version.ref = "firebaseKotlin" }
 firebase-firestore = { module = "dev.gitlive:firebase-firestore", version.ref = "firebaseKotlin" }
 firebase-app = { module = "dev.gitlive:firebase-app", version.ref = "firebaseKotlin" }
+firebase-functions = { module = "dev.gitlive:firebase-functions", version.ref = "firebaseKotlin" }
 firebase-config = { module = "dev.gitlive:firebase-config", version.ref = "firebaseKotlin" }
 
 # --- Koin  ---
