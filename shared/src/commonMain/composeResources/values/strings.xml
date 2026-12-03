@@ -141,4 +141,15 @@
     <string name="stock_dialog_title">Cantidad de %1$s</string>
     <string name="stock_dialog_label">Unidades disponibles</string>
     <string name="stock_error">Ingresa un número entero entre 0 y 9999</string>
+    <string name="order_add">Agregar</string>
+    <string name="order_increase">Aumentar cantidad de %1$s</string>
+    <string name="order_decrease">Disminuir cantidad de %1$s</string>
+    <string name="cart_title">Mi pedido</string>
+    <string name="cart_view">Ver pedido (%1$d) · %2$s</string>
+    <string name="cart_empty_title">Tu pedido está vacío</string>
+    <string name="cart_empty_message">Agrega productos desde el menú.</string>
+    <string name="cart_remove">Quitar</string>
+    <string name="cart_note_label">Nota para el pedido (opcional)</string>
+    <string name="cart_note_counter">%1$d/%2$d</string>
+    <string name="cart_total">Total</string>
 </resources>
