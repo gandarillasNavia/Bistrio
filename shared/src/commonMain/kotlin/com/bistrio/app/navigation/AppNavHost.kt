@@ -18,10 +18,15 @@ import com.bistrio.app.menu.presentation.screen.CustomerMenuScreen
 import com.bistrio.app.menu.presentation.screen.GuestMenuScreen
 import com.bistrio.app.menu.presentation.screen.ProductFormScreen
 import com.bistrio.app.menu.presentation.screen.ProductListScreen
+import com.bistrio.app.order.presentation.screen.CartScreen
+import com.bistrio.app.order.presentation.viewmodel.CartEvent
+import com.bistrio.app.order.presentation.viewmodel.CartViewModel
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun AppNavHost() {
     val nav = rememberNavController()
+    val cartViewModel: CartViewModel = koinViewModel()
     NavHost(navController = nav, startDestination = NavRoute.Splash) {
         composable<NavRoute.Splash> {
             SplashScreen(onDestination = { destination ->
@@ -45,7 +50,17 @@ fun AppNavHost() {
         composable<NavRoute.GuestHome> {
             GuestMenuScreen(onSignIn = { nav.popBackStack(NavRoute.Login, inclusive = false) })
         }
-        composable<NavRoute.CustomerHome> { CustomerMenuScreen(onSignedOut = { nav.goToLogin() }) }
+        composable<NavRoute.CustomerHome> {
+            CustomerMenuScreen(
+                onSignedOut = {
+                    cartViewModel.onEvent(CartEvent.OnClear)
+                    nav.goToLogin()
+                },
+                onOpenCart = { nav.navigate(NavRoute.Cart) },
+                cartViewModel = cartViewModel
+            )
+        }
+        composable<NavRoute.Cart> { CartScreen(onBack = { nav.popBackStack() }, viewModel = cartViewModel) }
         composable<NavRoute.StaffHome> {
             HomeScreen(
                 role = Role.STAFF,

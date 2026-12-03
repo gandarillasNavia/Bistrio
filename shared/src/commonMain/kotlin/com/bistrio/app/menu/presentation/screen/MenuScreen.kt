@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -26,8 +27,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -46,7 +50,17 @@ import com.bistrio.app.menu.domain.model.runningPromotion
 import com.bistrio.app.menu.domain.model.runningPromotions
 import com.bistrio.app.menu.presentation.viewmodel.MenuEvent
 import com.bistrio.app.menu.presentation.viewmodel.MenuViewModel
+import com.bistrio.app.order.domain.model.Cart
+import com.bistrio.app.order.domain.model.maxOrderQuantity
+import com.bistrio.app.order.presentation.screen.CartBar
+import com.bistrio.app.order.presentation.screen.QuantityStepper
+import com.bistrio.app.order.presentation.viewmodel.CartEvent
+import com.bistrio.app.order.presentation.viewmodel.CartViewModel
 import com.bistrio.app.resources.Res
+import com.bistrio.app.resources.guest_login_required_cancel
+import com.bistrio.app.resources.guest_login_required_confirm
+import com.bistrio.app.resources.guest_login_required_message
+import com.bistrio.app.resources.guest_login_required_title
 import com.bistrio.app.resources.guest_sign_in
 import com.bistrio.app.resources.home_sign_out
 import com.bistrio.app.resources.menu_empty_message
@@ -56,9 +70,11 @@ import com.bistrio.app.resources.menu_promotions_title
 import com.bistrio.app.resources.menu_sold_out
 import com.bistrio.app.resources.menu_title
 import com.bistrio.app.resources.menu_uncategorized
+import com.bistrio.app.resources.order_add
 import com.bistrio.ds.components.BistrioCard
 import com.bistrio.ds.components.BistrioTopBar
 import com.bistrio.ds.components.EmptyView
+import com.bistrio.ds.components.PrimaryButton
 import com.bistrio.ds.theme.BistrioTheme
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -66,8 +82,21 @@ import org.koin.compose.viewmodel.koinViewModel
 
 private val PromotionCardWidth = 260.dp
 
+private class OrderActions(
+    val cart: Cart,
+    val onAdd: (Product) -> Unit,
+    val onIncrement: (String) -> Unit,
+    val onDecrement: (String) -> Unit
+)
+
 @Composable
-fun CustomerMenuScreen(onSignedOut: () -> Unit, homeViewModel: HomeViewModel = koinViewModel()) {
+fun CustomerMenuScreen(
+    onSignedOut: () -> Unit,
+    onOpenCart: () -> Unit,
+    cartViewModel: CartViewModel,
+    homeViewModel: HomeViewModel = koinViewModel()
+) {
+    val cartState by cartViewModel.state.collectAsState()
     LaunchedEffect(Unit) {
         homeViewModel.effect.collect { effect ->
             when (effect) {
@@ -75,19 +104,53 @@ fun CustomerMenuScreen(onSignedOut: () -> Unit, homeViewModel: HomeViewModel = k
             }
         }
     }
+    val order = OrderActions(
+        cart = cartState.cart,
+        onAdd = { cartViewModel.onEvent(CartEvent.OnAdd(it)) },
+        onIncrement = { cartViewModel.onEvent(CartEvent.OnIncrement(it)) },
+        onDecrement = { cartViewModel.onEvent(CartEvent.OnDecrement(it)) }
+    )
     MenuScreen(
         actionText = stringResource(Res.string.home_sign_out),
-        onAction = { homeViewModel.onEvent(HomeEvent.OnSignOut) }
+        onAction = { homeViewModel.onEvent(HomeEvent.OnSignOut) },
+        order = order,
+        bottomBar = { if (!order.cart.isEmpty) CartBar(order.cart, onOpenCart) }
     )
 }
 
 @Composable
 fun GuestMenuScreen(onSignIn: () -> Unit) {
-    MenuScreen(actionText = stringResource(Res.string.guest_sign_in), onAction = onSignIn)
+    var showSignInRequired by rememberSaveable { mutableStateOf(false) }
+    MenuScreen(
+        actionText = stringResource(Res.string.guest_sign_in),
+        onAction = onSignIn,
+        order = OrderActions(Cart(), onAdd = { showSignInRequired = true }, onIncrement = {}, onDecrement = {})
+    )
+    if (showSignInRequired) {
+        AlertDialog(
+            onDismissRequest = { showSignInRequired = false },
+            title = { Text(stringResource(Res.string.guest_login_required_title)) },
+            text = { Text(stringResource(Res.string.guest_login_required_message)) },
+            confirmButton = {
+                TextButton(onClick = onSignIn) { Text(stringResource(Res.string.guest_login_required_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showSignInRequired = false }) {
+                    Text(stringResource(Res.string.guest_login_required_cancel))
+                }
+            }
+        )
+    }
 }
 
 @Composable
-private fun MenuScreen(actionText: String, onAction: () -> Unit, viewModel: MenuViewModel = koinViewModel()) {
+private fun MenuScreen(
+    actionText: String,
+    onAction: () -> Unit,
+    order: OrderActions,
+    bottomBar: @Composable () -> Unit = {},
+    viewModel: MenuViewModel = koinViewModel()
+) {
     val state by viewModel.state.collectAsState()
     Scaffold(
         topBar = {
@@ -102,7 +165,8 @@ private fun MenuScreen(actionText: String, onAction: () -> Unit, viewModel: Menu
                     ) { Text(actionText) }
                 }
             )
-        }
+        },
+        bottomBar = bottomBar
     ) { padding ->
         Column(Modifier.padding(padding)) {
             ViewStateContent(
@@ -115,13 +179,13 @@ private fun MenuScreen(actionText: String, onAction: () -> Unit, viewModel: Menu
                         message = stringResource(Res.string.menu_empty_message)
                     )
                 }
-            ) { sections -> MenuContent(sections) }
+            ) { sections -> MenuContent(sections, order) }
         }
     }
 }
 
 @Composable
-private fun MenuContent(sections: List<MenuSection>) {
+private fun MenuContent(sections: List<MenuSection>, order: OrderActions) {
     val now = rememberNow()
     val promotions = remember(sections, now) { sections.runningPromotions(now) }
     val layout = remember(sections, promotions) { menuLayout(sections, promotions) }
@@ -159,7 +223,14 @@ private fun MenuContent(sections: List<MenuSection>) {
                         onClick = { product -> layout.sectionStartByProduct[product.id]?.let(scrollTo) }
                     )
                     is MenuRow.Header -> SectionTitle(row.category?.name ?: uncategorized)
-                    is MenuRow.Item -> MenuProductCard(row.product, now)
+                    is MenuRow.Item -> MenuProductCard(
+                        product = row.product,
+                        now = now,
+                        quantity = order.cart.quantityOf(row.product.id),
+                        onAdd = { order.onAdd(row.product) },
+                        onIncrement = { order.onIncrement(row.product.id) },
+                        onDecrement = { order.onDecrement(row.product.id) }
+                    )
                 }
             }
         }
@@ -237,7 +308,14 @@ private fun PromotionCard(product: Product, now: Long, onClick: () -> Unit) {
 }
 
 @Composable
-private fun MenuProductCard(product: Product, now: Long) {
+private fun MenuProductCard(
+    product: Product,
+    now: Long,
+    quantity: Int,
+    onAdd: () -> Unit,
+    onIncrement: () -> Unit,
+    onDecrement: () -> Unit
+) {
     val spacing = BistrioTheme.spacing
     BistrioCard(Modifier.fillMaxWidth()) {
         Text(product.name, style = MaterialTheme.typography.titleMedium)
@@ -245,7 +323,22 @@ private fun MenuProductCard(product: Product, now: Long) {
             Text(product.description, style = MaterialTheme.typography.bodyMedium)
         }
         ProductPrice(product, now, Modifier.padding(top = spacing.small))
-        if (product.isSoldOut) SoldOutLabel(Modifier.padding(top = spacing.small))
+        when {
+            product.isSoldOut -> SoldOutLabel(Modifier.padding(top = spacing.small))
+            quantity == 0 -> PrimaryButton(
+                text = stringResource(Res.string.order_add),
+                onClick = onAdd,
+                modifier = Modifier.padding(top = spacing.small)
+            )
+            else -> QuantityStepper(
+                productName = product.name,
+                quantity = quantity,
+                canIncrease = quantity < product.maxOrderQuantity,
+                onDecrement = onDecrement,
+                onIncrement = onIncrement,
+                modifier = Modifier.padding(top = spacing.small)
+            )
+        }
     }
 }
 
