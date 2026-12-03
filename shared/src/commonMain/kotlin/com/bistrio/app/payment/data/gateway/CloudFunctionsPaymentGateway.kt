@@ -35,10 +35,9 @@ class CloudFunctionsPaymentGateway : PaymentGateway {
                 !status.isFinal
             }
 
-    override suspend fun cancel(chargeId: String): Result<Unit> = suspendResult {
-        Firebase.functions.httpsCallable(CANCEL_FUNCTION).invoke(ChargeIdDto(chargeId))
-        Unit
-    }
+    override suspend fun cancel(chargeId: String): Result<Unit> =
+        suspendResult { Firebase.functions.httpsCallable(CANCEL_FUNCTION).invoke(ChargeIdDto(chargeId)) }
+            .map { }
 
     private companion object {
         const val CREATE_FUNCTION = "createPayment"
