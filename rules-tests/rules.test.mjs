@@ -62,7 +62,7 @@ test('cliente: no se cambia el rol, sí lee lo propio y nada ajeno', async () =>
 });
 
 test('cliente: no confirma su pedido ni escribe datos de pago; sí cancela', async () => {
-  await assertFails(updateDoc(doc(as('cust1'), 'orders/o1'), { status: 'PENDING_VERIFICATION', receiptUrl: 'x', ...touch('cust1') }));
+  await assertFails(updateDoc(doc(as('cust1'), 'orders/o1'), { status: 'CONFIRMED', ...touch('cust1') }));
   await assertFails(updateDoc(doc(as('cust1'), 'orders/o1'), { status: 'CONFIRMED', ...touch('cust1') }));
   await assertFails(updateDoc(doc(as('cust1'), 'orders/o1'), { paymentId: 'x', ...touch('cust1') }));
   await assertFails(updateDoc(doc(as('cust1'), 'orders/o1'), { totalCents: 1, ...touch('cust1') }));

@@ -11,6 +11,9 @@ import com.bistrio.app.order.domain.model.Order
 import com.bistrio.app.order.domain.model.OrderDraft
 import com.bistrio.app.order.domain.model.OrderStatus
 import com.bistrio.app.order.domain.repository.OrderRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.map
 
 class OrderRepositoryImpl(
     private val remote: OrderRemoteDataSource,
@@ -42,5 +45,12 @@ class OrderRepositoryImpl(
     override suspend fun getOrder(id: String): Result<Order> = suspendResult {
         val dto = remote.fetch(id) ?: throw NoSuchElementException("Order $id not found")
         dto.toDomain(id)
+    }
+
+    override fun observeOrder(id: String): Flow<Order?> = remote.observe(id).map { it?.toDomain(id) }
+
+    override fun observeMyOrders(): Flow<List<Order>> {
+        val uid = auth.currentUid() ?: return emptyFlow()
+        return remote.observeByCustomer(uid).map { list -> list.map { (id, dto) -> dto.toDomain(id) } }
     }
 }

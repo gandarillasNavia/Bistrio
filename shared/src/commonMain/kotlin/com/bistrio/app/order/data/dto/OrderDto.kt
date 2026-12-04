@@ -39,5 +39,6 @@ fun OrderDto.toDomain(id: String) = Order(
     items = items.map { it.toDomain() },
     total = Money(totalCents),
     note = note,
-    status = OrderStatus.valueOf(status)
+    status = OrderStatus.valueOf(status),
+    createdAt = createdAt
 )

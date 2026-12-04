@@ -5,12 +5,10 @@ import com.bistrio.app.menu.domain.model.currentPrice
 
 enum class OrderStatus {
     PENDING_PAYMENT,
-    PENDING_VERIFICATION,
     CONFIRMED,
     IN_PREPARATION,
     READY,
     DELIVERED,
-    REJECTED,
     CANCELLED
 }
 
@@ -25,7 +23,8 @@ data class Order(
     val items: List<OrderItem>,
     val total: Money,
     val note: String,
-    val status: OrderStatus
+    val status: OrderStatus,
+    val createdAt: Long = 0
 )
 
 class EmptyCartException : Exception("The cart is empty")
