@@ -3,6 +3,7 @@ package com.bistrio.app.order.domain.usecase
 import com.bistrio.app.core.domain.valueobject.Money
 import com.bistrio.app.order.domain.model.Order
 import com.bistrio.app.order.domain.model.OrderStatus
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
@@ -13,6 +14,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class ObserveOrdersUseCaseTest {
     private val repository = FakeOrderRepository()
 
