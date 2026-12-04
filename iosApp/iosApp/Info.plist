@@ -6,6 +6,8 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
     <string>es</string>
+    <key>NSPhotoLibraryAddUsageDescription</key>
+    <string>Bistrio guarda el código QR de tu pedido en la galería para que puedas pagarlo desde la app de tu banco.</string>
     <key>CFBundleLocalizations</key>
     <array>
     	<string>es</string>
