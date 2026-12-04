@@ -175,4 +175,25 @@
     <string name="payment_qr_saved">QR guardado en tu galería</string>
     <string name="payment_verify">Ya pagué, verificar</string>
     <string name="payment_not_reflected">Aún no vemos tu pago. Espera unos segundos e inténtalo de nuevo.</string>
+    <string name="payment_view_order">Ver mi pedido</string>
+    <string name="menu_my_orders">Mis pedidos</string>
+    <string name="orders_title">Mis pedidos</string>
+    <string name="orders_empty_title">Aún no tienes pedidos</string>
+    <string name="orders_empty_message">Cuando hagas un pedido, lo verás aquí.</string>
+    <string name="order_placed_on">Pedido el %1$s</string>
+    <string name="order_items_count">Productos: %1$d</string>
+    <string name="order_status_pending_payment">Pendiente de pago</string>
+    <string name="order_status_confirmed">Confirmado</string>
+    <string name="order_status_in_preparation">En preparación</string>
+    <string name="order_status_ready">Listo para recoger</string>
+    <string name="order_status_delivered">Entregado</string>
+    <string name="order_status_cancelled">Cancelado</string>
+    <string name="tracking_title">Seguimiento del pedido</string>
+    <string name="tracking_items">Tu pedido</string>
+    <string name="tracking_note">Nota: %1$s</string>
+    <string name="tracking_total">Total</string>
+    <string name="tracking_pay_now">Pagar ahora</string>
+    <string name="tracking_pending_payment_hint">Tu pedido se confirma cuando recibimos el pago.</string>
+    <string name="tracking_ready_hint">¡Tu pedido está listo! Pasa a recogerlo.</string>
+    <string name="tracking_cancelled_message">Este pedido fue cancelado y no se hizo ningún cobro.</string>
 </resources>
