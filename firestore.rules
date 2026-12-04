@@ -53,17 +53,13 @@ service cloud.firestore {
         && request.resource.data.items is list
         && request.resource.data.items.size() > 0 && request.resource.data.items.size() <= 30
         && request.resource.data.totalCents is int && request.resource.data.totalCents > 0
-        && !request.resource.data.keys().hasAny(['receiptUrl','verifiedBy','verifiedAt','totalMatches','serverTotalCents',
-                                                 'qrId','qrExpiresAt','transactionId','paymentId','paidAt','paidAmountCents','paymentToReview']);
+        && !request.resource.data.keys().hasAny(['totalMatches','serverTotalCents','qrId','qrExpiresAt','transactionId',
+                                                 'paymentId','paidAt','paidAmountCents','paymentToReview']);
       allow read: if signedIn() && (resource.data.customerId == request.auth.uid || isStaff());
       allow update: if auditOnUpdate() && (isStaff() ||
-        (signedIn() && resource.data.customerId == request.auth.uid && (
-          (resource.data.status in ['PENDING_PAYMENT','PENDING_VERIFICATION'] && request.resource.data.status == 'CANCELLED'
-           && onlyChanges(['status','cancelledAt'].concat(audit())))
-          ||
-          (resource.data.status == 'PENDING_PAYMENT' && request.resource.data.status == 'PENDING_VERIFICATION'
-           && request.resource.data.receiptUrl is string && request.resource.data.receiptUrl.size() > 0
-           && onlyChanges(['status','receiptUrl'].concat(audit()))))));
+        (signedIn() && resource.data.customerId == request.auth.uid
+          && resource.data.status == 'PENDING_PAYMENT' && request.resource.data.status == 'CANCELLED'
+          && onlyChanges(['status','cancelledAt'].concat(audit()))));
       allow delete: if false;
     }
 
