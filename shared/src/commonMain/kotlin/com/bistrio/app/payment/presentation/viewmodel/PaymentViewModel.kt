@@ -4,8 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bistrio.app.core.domain.usecase.RequireOnlineUseCase
 import com.bistrio.app.core.domain.valueobject.Money
+import com.bistrio.app.core.presentation.UiError
 import com.bistrio.app.core.presentation.toUiError
 import com.bistrio.app.order.domain.usecase.GetOrderUseCase
+import com.bistrio.app.payment.domain.export.QrExporter
 import com.bistrio.app.payment.domain.gateway.PaymentGateway
 import com.bistrio.app.payment.domain.model.PaymentStatus
 import kotlinx.coroutines.Job
@@ -21,7 +23,8 @@ class PaymentViewModel(
     private val orderId: String,
     private val getOrder: GetOrderUseCase,
     private val gateway: PaymentGateway,
-    private val requireOnline: RequireOnlineUseCase
+    private val requireOnline: RequireOnlineUseCase,
+    private val exporter: QrExporter
 ) : ViewModel() {
     private val _state = MutableStateFlow(PaymentState())
     val state = _state.asStateFlow()
@@ -39,6 +42,9 @@ class PaymentViewModel(
         when (event) {
             PaymentEvent.OnRetry -> start()
             PaymentEvent.OnCancelOrder -> cancelOrder()
+            PaymentEvent.OnSaveQr -> exportQr(exporter::save, PaymentEffect.QrSaved)
+            PaymentEvent.OnShareQr -> exportQr(exporter::share, null)
+            PaymentEvent.OnVerifyPayment -> verifyPayment()
         }
     }
 
@@ -63,6 +69,33 @@ class PaymentViewModel(
 
     private fun fail(error: Throwable) {
         _state.update { it.copy(loading = false, error = error.toUiError()) }
+    }
+
+    private fun exportQr(action: (String) -> Result<Unit>, done: PaymentEffect?) {
+        val qr = _state.value.charge?.qrImageBase64 ?: return
+        viewModelScope.launch {
+            action(qr)
+                .onSuccess { done?.let { _effect.send(it) } }
+                .onFailure { _effect.send(PaymentEffect.ShowError(UiError.GENERIC)) }
+        }
+    }
+
+    private fun verifyPayment() {
+        if (_state.value.verifying) return
+        _state.update { it.copy(verifying = true) }
+        viewModelScope.launch {
+            requireOnline()
+                .mapCatching { gateway.verify(orderId).getOrThrow() }
+                .onSuccess { status ->
+                    if (status.isFinal) {
+                        _state.update { it.copy(status = status) }
+                    } else {
+                        _effect.send(PaymentEffect.PaymentNotReflected)
+                    }
+                }
+                .onFailure { _effect.send(PaymentEffect.ShowError(it.toUiError())) }
+            _state.update { it.copy(verifying = false) }
+        }
     }
 
     private fun cancelOrder() {

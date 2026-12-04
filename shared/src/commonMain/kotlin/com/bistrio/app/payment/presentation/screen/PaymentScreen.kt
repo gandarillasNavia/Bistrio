@@ -4,12 +4,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -47,18 +49,24 @@ import com.bistrio.app.resources.payment_expired_title
 import com.bistrio.app.resources.payment_failed_message
 import com.bistrio.app.resources.payment_failed_title
 import com.bistrio.app.resources.payment_new_qr
+import com.bistrio.app.resources.payment_not_reflected
 import com.bistrio.app.resources.payment_paid_message
 import com.bistrio.app.resources.payment_paid_title
 import com.bistrio.app.resources.payment_qr_description
+import com.bistrio.app.resources.payment_qr_saved
+import com.bistrio.app.resources.payment_save_qr
+import com.bistrio.app.resources.payment_share_qr
 import com.bistrio.app.resources.payment_scan_hint
 import com.bistrio.app.resources.payment_time_left
 import com.bistrio.app.resources.payment_title
+import com.bistrio.app.resources.payment_verify
 import com.bistrio.app.resources.payment_waiting
 import com.bistrio.app.resources.state_error_generic
 import com.bistrio.app.resources.state_error_offline
 import com.bistrio.ds.components.BistrioBackButton
 import com.bistrio.ds.components.BistrioTopBar
 import com.bistrio.ds.components.EmptyView
+import com.bistrio.ds.components.PrimaryButton
 import com.bistrio.ds.theme.BistrioTheme
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -77,10 +85,14 @@ fun PaymentScreen(
     val snackbar = remember { SnackbarHostState() }
     val offlineMessage = stringResource(Res.string.state_error_offline)
     val genericMessage = stringResource(Res.string.state_error_generic)
+    val savedMessage = stringResource(Res.string.payment_qr_saved)
+    val notReflectedMessage = stringResource(Res.string.payment_not_reflected)
 
     LaunchedEffect(Unit) {
         viewModel.effect.collect { effect ->
             when (effect) {
+                PaymentEffect.QrSaved -> snackbar.showSnackbar(savedMessage)
+                PaymentEffect.PaymentNotReflected -> snackbar.showSnackbar(notReflectedMessage)
                 is PaymentEffect.ShowError ->
                     snackbar.showSnackbar(if (effect.error == UiError.OFFLINE) offlineMessage else genericMessage)
             }
@@ -197,6 +209,14 @@ private fun WaitingForPayment(
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center
         )
+        QrActions(onEvent)
+        PrimaryButton(
+            text = stringResource(Res.string.payment_verify),
+            onClick = { onEvent(PaymentEvent.OnVerifyPayment) },
+            enabled = LocalIsOnline.current,
+            loading = state.verifying,
+            modifier = Modifier.fillMaxWidth()
+        )
         Row(
             horizontalArrangement = Arrangement.spacedBy(spacing.medium),
             verticalAlignment = Alignment.CenterVertically
@@ -208,5 +228,17 @@ private fun WaitingForPayment(
             onClick = { onEvent(PaymentEvent.OnCancelOrder) },
             enabled = LocalIsOnline.current && !state.cancelling
         ) { Text(stringResource(Res.string.payment_cancel_order)) }
+    }
+}
+
+@Composable
+private fun QrActions(onEvent: (PaymentEvent) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(BistrioTheme.spacing.medium)) {
+        OutlinedButton(onClick = { onEvent(PaymentEvent.OnSaveQr) }) {
+            Text(stringResource(Res.string.payment_save_qr))
+        }
+        OutlinedButton(onClick = { onEvent(PaymentEvent.OnShareQr) }) {
+            Text(stringResource(Res.string.payment_share_qr))
+        }
     }
 }

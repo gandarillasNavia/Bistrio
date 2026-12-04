@@ -22,7 +22,9 @@ import com.bistrio.app.menu.domain.repository.MenuRepository
 import com.bistrio.app.order.data.datasource.remote.OrderRemoteDataSource
 import com.bistrio.app.order.data.repository.OrderRepositoryImpl
 import com.bistrio.app.order.domain.repository.OrderRepository
+import com.bistrio.app.payment.data.export.PlatformQrExporter
 import com.bistrio.app.payment.data.gateway.FakePaymentGateway
+import com.bistrio.app.payment.domain.export.QrExporter
 import com.bistrio.app.payment.domain.gateway.PaymentGateway
 import org.koin.dsl.module
 
@@ -42,4 +44,5 @@ val dataModule = module {
     single { OrderRemoteDataSource() }
     single<OrderRepository> { OrderRepositoryImpl(get(), get(), get()) }
     single<PaymentGateway> { FakePaymentGateway() }
+    single<QrExporter> { PlatformQrExporter() }
 }

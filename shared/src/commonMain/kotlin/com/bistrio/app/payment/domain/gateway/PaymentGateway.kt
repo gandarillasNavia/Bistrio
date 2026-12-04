@@ -10,4 +10,6 @@ interface PaymentGateway {
     fun observeStatus(orderId: String): Flow<PaymentStatus>
 
     suspend fun cancel(orderId: String): Result<Unit>
+
+    suspend fun verify(orderId: String): Result<PaymentStatus>
 }

@@ -11,17 +11,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.unit.dp
 import com.bistrio.ds.theme.BistrioTheme
-import kotlin.io.encoding.Base64
-import kotlin.io.encoding.ExperimentalEncodingApi
+import com.bistrio.app.payment.domain.model.decodeQrImage
 import org.jetbrains.compose.resources.decodeToImageBitmap
 
 private val QrSize = 260.dp
 
-@OptIn(ExperimentalEncodingApi::class)
 @Composable
 fun QrImage(base64: String, contentDescription: String, modifier: Modifier = Modifier) {
     val bitmap = remember(base64) {
-        runCatching { Base64.decode(base64.substringAfter("base64,")).decodeToImageBitmap() }.getOrNull()
+        runCatching { decodeQrImage(base64).decodeToImageBitmap() }.getOrNull()
     }
     if (bitmap != null) {
         Image(

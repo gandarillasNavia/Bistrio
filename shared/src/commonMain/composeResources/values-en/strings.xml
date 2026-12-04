@@ -170,4 +170,9 @@
     <string name="payment_failed_message">You can try again with a new QR.</string>
     <string name="payment_cancelled_title">Order cancelled</string>
     <string name="payment_cancelled_message">Your order was cancelled and you were not charged.</string>
+    <string name="payment_save_qr">Save QR</string>
+    <string name="payment_share_qr">Share QR</string>
+    <string name="payment_qr_saved">QR saved to your gallery</string>
+    <string name="payment_verify">I already paid, verify</string>
+    <string name="payment_not_reflected">We do not see your payment yet. Wait a few seconds and try again.</string>
 </resources>

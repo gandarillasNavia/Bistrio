@@ -2,6 +2,7 @@ package com.bistrio.app.payment.data.gateway
 
 import com.bistrio.app.core.data.suspendResult
 import com.bistrio.app.payment.data.dto.OrderRequestDto
+import com.bistrio.app.payment.data.dto.PaymentStatusDto
 import com.bistrio.app.payment.data.dto.QrChargeDto
 import com.bistrio.app.payment.data.dto.toDomain
 import com.bistrio.app.payment.domain.gateway.PaymentGateway
@@ -39,7 +40,15 @@ class CloudFunctionsPaymentGateway : PaymentGateway {
         suspendResult { Firebase.functions.httpsCallable(CANCEL_FUNCTION).invoke(OrderRequestDto(orderId)) }
             .map { }
 
+    override suspend fun verify(orderId: String): Result<PaymentStatus> = suspendResult {
+        Firebase.functions.httpsCallable(VERIFY_FUNCTION)
+            .invoke(OrderRequestDto(orderId))
+            .data<PaymentStatusDto>()
+            .toDomain()
+    }
+
     private companion object {
+        const val VERIFY_FUNCTION = "verifyQrPayment"
         const val CREATE_FUNCTION = "createQrCharge"
         const val CANCEL_FUNCTION = "cancelQrCharge"
     }

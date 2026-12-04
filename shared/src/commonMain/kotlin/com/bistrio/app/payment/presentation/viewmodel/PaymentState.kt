@@ -11,5 +11,6 @@ data class PaymentState(
     val total: Money? = null,
     val charge: PaymentCharge? = null,
     val status: PaymentStatus = PaymentStatus.PENDING,
-    val cancelling: Boolean = false
+    val cancelling: Boolean = false,
+    val verifying: Boolean = false
 )
