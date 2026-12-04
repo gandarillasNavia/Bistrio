@@ -62,6 +62,12 @@ class FakePaymentGateway(
         }
     }
 
+    override suspend fun verify(orderId: String): Result<PaymentStatus> {
+        val state = statuses[orderId] ?: return Result.failure(PaymentException("No charge for order $orderId"))
+        if (scenario == PaymentScenario.PAID) state.compareAndSet(PaymentStatus.PENDING, PaymentStatus.PAID)
+        return Result.success(state.value)
+    }
+
     private companion object {
         const val DEFAULT_RESOLVE_MILLIS = 3_000L
         const val CHARGE_LIFETIME_MILLIS = 15 * 60 * 1_000L

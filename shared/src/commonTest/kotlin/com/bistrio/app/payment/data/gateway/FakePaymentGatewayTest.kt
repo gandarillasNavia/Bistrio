@@ -80,4 +80,24 @@ class FakePaymentGatewayTest {
         assertFalse(first.qrId == second.qrId)
         assertEquals(PaymentStatus.PENDING, gateway.observeStatus("o1").toList().first())
     }
+
+    @Test
+    fun verify_inThePaidScenario_findsThePayment() = runTest {
+        val gateway = gateway(PaymentScenario.PAID)
+        gateway.createCharge("o1")
+        assertEquals(PaymentStatus.PAID, gateway.verify("o1").getOrThrow())
+        assertEquals(listOf(PaymentStatus.PAID), gateway.observeStatus("o1").toList())
+    }
+
+    @Test
+    fun verify_inOtherScenarios_findsNothingYet() = runTest {
+        val gateway = gateway(PaymentScenario.EXPIRED)
+        gateway.createCharge("o1")
+        assertEquals(PaymentStatus.PENDING, gateway.verify("o1").getOrThrow())
+    }
+
+    @Test
+    fun verify_withoutACharge_fails() = runTest {
+        assertTrue(gateway(PaymentScenario.PAID).verify("nope").isFailure)
+    }
 }
