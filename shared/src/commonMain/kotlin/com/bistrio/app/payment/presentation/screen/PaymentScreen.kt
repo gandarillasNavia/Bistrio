@@ -59,6 +59,7 @@ import com.bistrio.app.resources.payment_share_qr
 import com.bistrio.app.resources.payment_scan_hint
 import com.bistrio.app.resources.payment_time_left
 import com.bistrio.app.resources.payment_title
+import com.bistrio.app.resources.payment_view_order
 import com.bistrio.app.resources.payment_verify
 import com.bistrio.app.resources.payment_waiting
 import com.bistrio.app.resources.state_error_generic
@@ -79,6 +80,7 @@ private val SpinnerSize = 18.dp
 fun PaymentScreen(
     orderId: String,
     onDone: () -> Unit,
+    onViewOrder: () -> Unit,
     viewModel: PaymentViewModel = koinViewModel(key = orderId, parameters = { parametersOf(orderId) })
 ) {
     val state by viewModel.state.collectAsState()
@@ -118,7 +120,7 @@ fun PaymentScreen(
             onRetry = { viewModel.onEvent(PaymentEvent.OnRetry) },
             modifier = Modifier.padding(padding)
         ) { content ->
-            PaymentContent(content, viewModel::onEvent, onDone, Modifier.padding(padding))
+            PaymentContent(content, viewModel::onEvent, onDone, onViewOrder, Modifier.padding(padding))
         }
     }
 }
@@ -128,6 +130,7 @@ private fun PaymentContent(
     state: PaymentState,
     onEvent: (PaymentEvent) -> Unit,
     onDone: () -> Unit,
+    onViewOrder: () -> Unit,
     modifier: Modifier
 ) {
     val now = rememberNow(1.seconds)
@@ -138,8 +141,8 @@ private fun PaymentContent(
         state.status == PaymentStatus.PAID -> StatusMessage(
             title = stringResource(Res.string.payment_paid_title),
             message = stringResource(Res.string.payment_paid_message),
-            actionText = stringResource(Res.string.payment_back_to_menu),
-            onAction = onDone,
+            actionText = stringResource(Res.string.payment_view_order),
+            onAction = onViewOrder,
             modifier = modifier
         )
         state.status == PaymentStatus.CANCELLED -> StatusMessage(

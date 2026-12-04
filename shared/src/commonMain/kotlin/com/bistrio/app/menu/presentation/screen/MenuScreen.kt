@@ -68,6 +68,7 @@ import com.bistrio.app.resources.menu_empty_title
 import com.bistrio.app.resources.menu_promo_until
 import com.bistrio.app.resources.menu_promotions_title
 import com.bistrio.app.resources.menu_sold_out
+import com.bistrio.app.resources.menu_my_orders
 import com.bistrio.app.resources.menu_title
 import com.bistrio.app.resources.menu_uncategorized
 import com.bistrio.app.resources.order_add
@@ -82,6 +83,8 @@ import org.koin.compose.viewmodel.koinViewModel
 
 private val PromotionCardWidth = 260.dp
 
+private class TopBarAction(val text: String, val onClick: () -> Unit)
+
 private class OrderActions(
     val cart: Cart,
     val onAdd: (Product) -> Unit,
@@ -93,6 +96,7 @@ private class OrderActions(
 fun CustomerMenuScreen(
     onSignedOut: () -> Unit,
     onOpenCart: () -> Unit,
+    onOpenOrders: () -> Unit,
     cartViewModel: CartViewModel,
     homeViewModel: HomeViewModel = koinViewModel()
 ) {
@@ -111,8 +115,10 @@ fun CustomerMenuScreen(
         onDecrement = { cartViewModel.onEvent(CartEvent.OnDecrement(it)) }
     )
     MenuScreen(
-        actionText = stringResource(Res.string.home_sign_out),
-        onAction = { homeViewModel.onEvent(HomeEvent.OnSignOut) },
+        actions = listOf(
+            TopBarAction(stringResource(Res.string.menu_my_orders), onOpenOrders),
+            TopBarAction(stringResource(Res.string.home_sign_out)) { homeViewModel.onEvent(HomeEvent.OnSignOut) }
+        ),
         order = order,
         bottomBar = { if (!order.cart.isEmpty) CartBar(order.cart, onOpenCart) }
     )
@@ -122,8 +128,7 @@ fun CustomerMenuScreen(
 fun GuestMenuScreen(onSignIn: () -> Unit) {
     var showSignInRequired by rememberSaveable { mutableStateOf(false) }
     MenuScreen(
-        actionText = stringResource(Res.string.guest_sign_in),
-        onAction = onSignIn,
+        actions = listOf(TopBarAction(stringResource(Res.string.guest_sign_in), onSignIn)),
         order = OrderActions(Cart(), onAdd = { showSignInRequired = true }, onIncrement = {}, onDecrement = {})
     )
     if (showSignInRequired) {
@@ -145,8 +150,7 @@ fun GuestMenuScreen(onSignIn: () -> Unit) {
 
 @Composable
 private fun MenuScreen(
-    actionText: String,
-    onAction: () -> Unit,
+    actions: List<TopBarAction>,
     order: OrderActions,
     bottomBar: @Composable () -> Unit = {},
     viewModel: MenuViewModel = koinViewModel()
@@ -157,12 +161,14 @@ private fun MenuScreen(
             BistrioTopBar(
                 title = stringResource(Res.string.menu_title),
                 actions = {
-                    TextButton(
-                        onClick = onAction,
-                        colors = ButtonDefaults.textButtonColors(
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                    ) { Text(actionText) }
+                    actions.forEach { action ->
+                        TextButton(
+                            onClick = action.onClick,
+                            colors = ButtonDefaults.textButtonColors(
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        ) { Text(action.text) }
+                    }
                 }
             )
         },

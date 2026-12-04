@@ -19,6 +19,8 @@ import com.bistrio.app.menu.presentation.screen.GuestMenuScreen
 import com.bistrio.app.menu.presentation.screen.ProductFormScreen
 import com.bistrio.app.menu.presentation.screen.ProductListScreen
 import com.bistrio.app.order.presentation.screen.CartScreen
+import com.bistrio.app.order.presentation.screen.OrderTrackingScreen
+import com.bistrio.app.order.presentation.screen.OrdersScreen
 import com.bistrio.app.payment.presentation.screen.PaymentScreen
 import com.bistrio.app.order.presentation.viewmodel.CartEvent
 import com.bistrio.app.order.presentation.viewmodel.CartViewModel
@@ -58,6 +60,7 @@ fun AppNavHost() {
                     nav.goToLogin()
                 },
                 onOpenCart = { nav.navigate(NavRoute.Cart) },
+                onOpenOrders = { nav.navigate(NavRoute.Orders) },
                 cartViewModel = cartViewModel
             )
         }
@@ -71,9 +74,29 @@ fun AppNavHost() {
             )
         }
         composable<NavRoute.Payment> { entry ->
+            val orderId = entry.toRoute<NavRoute.Payment>().orderId
             PaymentScreen(
-                orderId = entry.toRoute<NavRoute.Payment>().orderId,
-                onDone = { nav.popBackStack(NavRoute.CustomerHome, inclusive = false) }
+                orderId = orderId,
+                onDone = { nav.popBackStack(NavRoute.CustomerHome, inclusive = false) },
+                onViewOrder = {
+                    nav.navigate(NavRoute.OrderTracking(orderId)) { popUpTo<NavRoute.Payment> { inclusive = true } }
+                }
+            )
+        }
+        composable<NavRoute.Orders> {
+            OrdersScreen(
+                onBack = { nav.popBackStack() },
+                onOpenOrder = { orderId -> nav.navigate(NavRoute.OrderTracking(orderId)) }
+            )
+        }
+        composable<NavRoute.OrderTracking> { entry ->
+            val orderId = entry.toRoute<NavRoute.OrderTracking>().orderId
+            OrderTrackingScreen(
+                orderId = orderId,
+                onBack = { nav.popBackStack() },
+                onPay = {
+                    nav.navigate(NavRoute.Payment(orderId)) { popUpTo<NavRoute.OrderTracking> { inclusive = true } }
+                }
             )
         }
         composable<NavRoute.StaffHome> {

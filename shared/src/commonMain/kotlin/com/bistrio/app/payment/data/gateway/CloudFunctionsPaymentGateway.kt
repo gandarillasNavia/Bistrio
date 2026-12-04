@@ -60,6 +60,5 @@ private data class OrderStatusDto(val status: String = "")
 private fun OrderStatusDto.toPaymentStatus(): PaymentStatus = when (status) {
     "CONFIRMED", "IN_PREPARATION", "READY", "DELIVERED" -> PaymentStatus.PAID
     "CANCELLED" -> PaymentStatus.CANCELLED
-    "REJECTED" -> PaymentStatus.FAILED
     else -> PaymentStatus.PENDING
 }

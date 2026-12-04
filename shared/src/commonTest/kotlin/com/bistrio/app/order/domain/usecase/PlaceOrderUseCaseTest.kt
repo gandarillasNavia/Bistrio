@@ -8,11 +8,7 @@ import com.bistrio.app.menu.domain.usecase.FakeConnectivity
 import com.bistrio.app.order.domain.model.Cart
 import com.bistrio.app.order.domain.model.EmptyCartException
 import com.bistrio.app.order.domain.model.MAX_ORDER_LINES
-import com.bistrio.app.order.domain.model.Order
-import com.bistrio.app.order.domain.model.OrderDraft
-import com.bistrio.app.order.domain.model.OrderStatus
 import com.bistrio.app.order.domain.model.OrderTooLargeException
-import com.bistrio.app.order.domain.repository.OrderRepository
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -20,18 +16,6 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 
 class PlaceOrderUseCaseTest {
-    private class FakeOrderRepository : OrderRepository {
-        var created: OrderDraft? = null
-
-        override suspend fun create(draft: OrderDraft): Result<String> {
-            created = draft
-            return Result.success("order-1")
-        }
-
-        override suspend fun getOrder(id: String): Result<Order> =
-            Result.success(Order(id, emptyList(), Money.ZERO, "", OrderStatus.PENDING_PAYMENT))
-    }
-
     private fun product(id: String, cents: Long) = Product(
         id = id, name = "Product $id", description = "", categoryId = "c", price = Money(cents),
         available = true, stock = 0, thumbnailUrl = "", imageUrl = "", active = true

@@ -14,6 +14,8 @@ import com.bistrio.app.menu.presentation.viewmodel.ProductListViewModel
 import com.bistrio.app.menu.presentation.viewmodel.PromotionViewModel
 import com.bistrio.app.menu.presentation.viewmodel.StockViewModel
 import com.bistrio.app.order.presentation.viewmodel.CartViewModel
+import com.bistrio.app.order.presentation.viewmodel.OrderTrackingViewModel
+import com.bistrio.app.order.presentation.viewmodel.OrdersViewModel
 import com.bistrio.app.payment.presentation.viewmodel.PaymentViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
@@ -33,5 +35,7 @@ val presentationModule = module {
     viewModel { PromotionViewModel(get(), get()) }
     viewModel { StockViewModel(get()) }
     viewModel { CartViewModel(get(), get()) }
+    viewModel { OrdersViewModel(get()) }
+    viewModel { params -> OrderTrackingViewModel(params.get(), get()) }
     viewModel { params -> PaymentViewModel(params.get(), get(), get(), get(), get()) }
 }
