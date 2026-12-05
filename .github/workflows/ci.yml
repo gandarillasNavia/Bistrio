@@ -77,3 +77,20 @@ jobs:
 
       - name: Run rules tests in the emulator
         run: firebase emulators:exec --only firestore --project demo-bistrio "npm test --prefix rules-tests"
+
+  functions:
+    name: Cloud Functions build and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm ci --prefix functions
+
+      - name: Build and test
+        run: npm test --prefix functions
