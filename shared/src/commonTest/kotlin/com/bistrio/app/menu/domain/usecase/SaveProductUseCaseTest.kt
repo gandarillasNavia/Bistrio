@@ -29,9 +29,9 @@ class SaveProductUseCaseTest {
         var saved: ProductDraft? = null
         override fun observeAllProducts(): Flow<List<Product>> = emptyFlow()
         override suspend fun getProduct(id: String): Result<Product> = Result.failure(NoSuchElementException())
-        override suspend fun saveProduct(draft: ProductDraft): Result<Unit> {
+        override suspend fun saveProduct(draft: ProductDraft): Result<String> {
             saved = draft
-            return Result.success(Unit)
+            return Result.success(draft.id ?: "new-id")
         }
         override suspend fun setProductActive(id: String, active: Boolean): Result<Unit> = Result.success(Unit)
         override suspend fun setProductAvailable(id: String, available: Boolean): Result<Unit> = Result.success(Unit)
@@ -53,6 +53,7 @@ class SaveProductUseCaseTest {
         assertEquals("Café", repo.saved?.name)
         assertEquals("Con leche", repo.saved?.description)
         assertEquals(1250L, repo.saved?.price?.cents)
+        assertEquals("new-id", result.getOrNull())
         assertNull(repo.saved?.id)
     }
 

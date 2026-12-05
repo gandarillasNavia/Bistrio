@@ -21,9 +21,7 @@ class MenuRemoteDataSource {
         return if (doc.exists) doc.data<ProductDto>() else null
     }
 
-    suspend fun create(product: ProductDto) {
-        products.add(product)
-    }
+    suspend fun create(product: ProductDto): String = products.add(product).id
 
     suspend fun save(id: String, product: ProductDto) {
         products.document(id).set(product)

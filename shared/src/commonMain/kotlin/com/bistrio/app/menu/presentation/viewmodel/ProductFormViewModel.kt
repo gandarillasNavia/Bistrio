@@ -3,11 +3,14 @@ package com.bistrio.app.menu.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bistrio.app.core.presentation.toUiError
+import com.bistrio.app.core.domain.image.ImageTooLargeException
+import com.bistrio.app.core.domain.image.PrepareImageUseCase
 import com.bistrio.app.menu.domain.model.ProductException
 import com.bistrio.app.menu.domain.usecase.GetProductUseCase
 import com.bistrio.app.menu.domain.usecase.ObserveCategoriesUseCase
 import com.bistrio.app.menu.domain.usecase.ParsePrice
 import com.bistrio.app.menu.domain.usecase.SaveProductUseCase
+import com.bistrio.app.menu.domain.usecase.UploadProductImageUseCase
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,8 +23,12 @@ class ProductFormViewModel(
     private val productId: String?,
     private val getProduct: GetProductUseCase,
     private val saveProduct: SaveProductUseCase,
-    private val observeCategories: ObserveCategoriesUseCase
+    private val observeCategories: ObserveCategoriesUseCase,
+    private val prepareImage: PrepareImageUseCase,
+    private val uploadImage: UploadProductImageUseCase
 ) : ViewModel() {
+    private var savedId: String? = productId
+
     private val _state = MutableStateFlow(ProductFormState(loading = productId != null))
     val state = _state.asStateFlow()
 
@@ -40,6 +47,7 @@ class ProductFormViewModel(
                 _state.update { it.copy(description = event.value, errors = emptySet()) }
             is ProductFormEvent.OnPriceChange -> _state.update { it.copy(priceText = event.value, errors = emptySet()) }
             is ProductFormEvent.OnCategoryChange -> _state.update { it.copy(categoryId = event.categoryId) }
+            is ProductFormEvent.OnImagePicked -> pickImage(event.bytes)
             ProductFormEvent.OnSave -> save()
             ProductFormEvent.OnRetryLoad -> productId?.let { load(it) }
         }
@@ -64,11 +72,24 @@ class ProductFormViewModel(
                             categoryId = product.categoryId,
                             name = product.name,
                             description = product.description,
-                            priceText = ParsePrice.format(product.price)
+                            priceText = ParsePrice.format(product.price),
+                            imageUrl = product.imageUrl
                         )
                     }
                 }
                 .onFailure { e -> _state.update { it.copy(loading = false, loadError = e.toUiError()) } }
+        }
+    }
+
+    private fun pickImage(bytes: ByteArray) {
+        _state.update { it.copy(processingImage = true, imageError = null) }
+        viewModelScope.launch {
+            prepareImage(bytes)
+                .onSuccess { image -> _state.update { it.copy(processingImage = false, newImage = image) } }
+                .onFailure { e ->
+                    val error = if (e is ImageTooLargeException) ImageError.TOO_LARGE else ImageError.INVALID
+                    _state.update { it.copy(processingImage = false, imageError = error) }
+                }
         }
     }
 
@@ -77,10 +98,10 @@ class ProductFormViewModel(
         if (current.saving) return
         _state.update { it.copy(saving = true, errors = emptySet()) }
         viewModelScope.launch {
-            saveProduct(productId, current.name, current.description, current.categoryId, current.priceText)
-                .onSuccess {
-                    _state.update { it.copy(saving = false) }
-                    _effect.send(ProductFormEffect.Saved)
+            saveProduct(savedId, current.name, current.description, current.categoryId, current.priceText)
+                .onSuccess { id ->
+                    savedId = id
+                    uploadPickedImage(id, current)
                 }
                 .onFailure { e ->
                     val errors = (e as? ProductException)?.errors
@@ -88,5 +109,23 @@ class ProductFormViewModel(
                     if (errors == null) _effect.send(ProductFormEffect.ShowError(e.toUiError()))
                 }
         }
+    }
+
+    private suspend fun uploadPickedImage(id: String, current: ProductFormState) {
+        val image = current.newImage
+        if (image == null) {
+            _state.update { it.copy(saving = false) }
+            _effect.send(ProductFormEffect.Saved)
+            return
+        }
+        uploadImage(id, image)
+            .onSuccess {
+                _state.update { it.copy(saving = false, newImage = null) }
+                _effect.send(ProductFormEffect.Saved)
+            }
+            .onFailure {
+                _state.update { it.copy(saving = false) }
+                _effect.send(ProductFormEffect.ImageUploadFailed)
+            }
     }
 }

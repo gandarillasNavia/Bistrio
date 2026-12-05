@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -61,6 +62,8 @@ import com.bistrio.ds.components.BistrioCard
 import com.bistrio.ds.components.BistrioTopBar
 import com.bistrio.ds.components.EmptyView
 import com.bistrio.ds.components.PrimaryButton
+import com.bistrio.app.core.presentation.CardImageHeight
+import com.bistrio.app.core.presentation.ProductImage
 import com.bistrio.ds.theme.BistrioTheme
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -166,6 +169,7 @@ private fun ProductCard(
 ) {
     val online = LocalIsOnline.current
     BistrioCard(Modifier.fillMaxWidth()) {
+        ProductImage(product.thumbnailUrl, product.name, Modifier.fillMaxWidth().height(CardImageHeight))
         Text(product.name, style = MaterialTheme.typography.titleMedium)
         ProductPrice(product, now)
         PromotionLabel(product.promotion, now)

@@ -48,7 +48,7 @@ class FakeMenuRepository(private val products: List<Product> = emptyList()) : Me
     var decrementResult: Result<Unit> = Result.success(Unit)
     override fun observeAllProducts(): Flow<List<Product>> = flowOf(products)
     override suspend fun getProduct(id: String): Result<Product> = Result.failure(NoSuchElementException())
-    override suspend fun saveProduct(draft: ProductDraft): Result<Unit> = Result.success(Unit)
+    override suspend fun saveProduct(draft: ProductDraft): Result<String> = Result.success(draft.id ?: "new-id")
     override suspend fun setProductActive(id: String, active: Boolean): Result<Unit> = Result.success(Unit)
     override suspend fun setProductPromotion(id: String, promotion: Promotion?): Result<Unit> {
         this.promotion = id to promotion

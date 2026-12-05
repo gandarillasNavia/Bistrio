@@ -1,11 +1,28 @@
 package com.bistrio.app.menu.presentation.screen
 
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.Image
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.dp
+import com.bistrio.app.core.presentation.ProductImage
+import com.bistrio.app.core.presentation.rememberImagePicker
+import com.bistrio.app.menu.presentation.viewmodel.ImageError
+import com.bistrio.app.resources.product_form_image
+import com.bistrio.app.resources.product_form_image_change
+import com.bistrio.app.resources.product_form_image_choose
+import com.bistrio.app.resources.product_form_image_description
+import com.bistrio.app.resources.product_form_image_invalid
+import com.bistrio.app.resources.product_form_image_processing
+import com.bistrio.app.resources.product_form_image_too_large
+import com.bistrio.app.resources.product_form_image_upload_failed
+import org.jetbrains.compose.resources.decodeToImageBitmap
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilterChip
@@ -69,11 +86,13 @@ fun ProductFormScreen(
     val snackbar = remember { SnackbarHostState() }
     val offlineMessage = stringResource(Res.string.state_error_offline)
     val genericMessage = stringResource(Res.string.state_error_generic)
+    val imageFailedMessage = stringResource(Res.string.product_form_image_upload_failed)
 
     LaunchedEffect(Unit) {
         viewModel.effect.collect { effect ->
             when (effect) {
                 ProductFormEffect.Saved -> onDone()
+                ProductFormEffect.ImageUploadFailed -> snackbar.showSnackbar(imageFailedMessage)
                 is ProductFormEffect.ShowError ->
                     snackbar.showSnackbar(if (effect.error == UiError.OFFLINE) offlineMessage else genericMessage)
             }
@@ -111,6 +130,8 @@ fun ProductFormScreen(
 private fun ProductForm(state: ProductFormState, onEvent: (ProductFormEvent) -> Unit, modifier: Modifier) {
     val gap = BistrioTheme.spacing.medium
     ScrollableCenteredColumn(modifier.padding(BistrioTheme.spacing.large)) {
+        ImageSection(state, onEvent)
+        Spacer(Modifier.height(gap))
         BistrioTextField(
             value = state.name,
             onValueChange = { onEvent(ProductFormEvent.OnNameChange(it)) },
@@ -160,6 +181,52 @@ private fun ProductForm(state: ProductFormState, onEvent: (ProductFormEvent) -> 
     }
 }
 
+@Composable
+private fun ImageSection(state: ProductFormState, onEvent: (ProductFormEvent) -> Unit) {
+    val pick = rememberImagePicker { bytes -> bytes?.let { onEvent(ProductFormEvent.OnImagePicked(it)) } }
+    val spacing = BistrioTheme.spacing
+    val description = stringResource(Res.string.product_form_image_description)
+    val picked = remember(state.newImage) {
+        state.newImage?.let { runCatching { it.medium.decodeToImageBitmap() }.getOrNull() }
+    }
+    Text(stringResource(Res.string.product_form_image), style = MaterialTheme.typography.labelLarge)
+    Spacer(Modifier.height(spacing.small))
+    when {
+        picked != null -> Image(
+            bitmap = picked,
+            contentDescription = description,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxWidth().height(ImagePreviewHeight).clip(MaterialTheme.shapes.small)
+        )
+        state.imageUrl.isNotBlank() ->
+            ProductImage(state.imageUrl, description, Modifier.fillMaxWidth().height(ImagePreviewHeight))
+    }
+    state.imageError?.let { error ->
+        val message = if (error == ImageError.TOO_LARGE) {
+            Res.string.product_form_image_too_large
+        } else {
+            Res.string.product_form_image_invalid
+        }
+        Text(
+            stringResource(message),
+            color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodySmall
+        )
+    }
+    val hasImage = picked != null || state.imageUrl.isNotBlank()
+    OutlinedButton(onClick = pick, enabled = !state.processingImage && !state.saving) {
+        Text(
+            stringResource(
+                when {
+                    state.processingImage -> Res.string.product_form_image_processing
+                    hasImage -> Res.string.product_form_image_change
+                    else -> Res.string.product_form_image_choose
+                }
+            )
+        )
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CategoryPicker(state: ProductFormState, onEvent: (ProductFormEvent) -> Unit) {
@@ -196,3 +263,4 @@ private fun nameError(errors: Set<ProductError>): String? = when {
 }
 
 private const val NEW_KEY = "new"
+private val ImagePreviewHeight = 180.dp

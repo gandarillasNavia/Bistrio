@@ -6,6 +6,8 @@ import { OrderLine, ProductData, serverTotal } from "./pricing";
 
 initializeApp();
 
+export { uploadProductImage } from "./productImage";
+
 export { createQrCharge, cancelQrCharge, verifyQrPayment, notifyQrPayment } from "./payments";
 
 const REGION = "us-central1";

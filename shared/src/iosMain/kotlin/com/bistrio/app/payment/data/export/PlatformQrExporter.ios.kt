@@ -1,5 +1,6 @@
 package com.bistrio.app.payment.data.export
 
+import com.bistrio.app.core.presentation.topViewController
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
@@ -9,11 +10,9 @@ import platform.CoreGraphics.CGRectMake
 import platform.Foundation.NSData
 import platform.Foundation.create
 import platform.UIKit.UIActivityViewController
-import platform.UIKit.UIApplication
 import platform.UIKit.popoverPresentationController
 import platform.UIKit.UIImage
 import platform.UIKit.UIImageWriteToSavedPhotosAlbum
-import platform.UIKit.UIViewController
 
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
 private fun ByteArray.toUIImage(): UIImage {
@@ -37,13 +36,4 @@ actual fun shareImage(bytes: ByteArray, fileName: String) {
         popover.permittedArrowDirections = 0uL
     }
     top.presentViewController(controller, animated = true, completion = null)
-}
-
-@Suppress("DEPRECATION")
-private fun topViewController(): UIViewController? {
-    var top = UIApplication.sharedApplication.keyWindow?.rootViewController
-    while (top?.presentedViewController != null) {
-        top = top.presentedViewController
-    }
-    return top
 }
