@@ -1,26 +1,38 @@
+# Gradle y Kotlin
 build/
+**/build/
+!src/**/build/
 .gradle/
 .kotlin/
+local.properties
+
+# IDE
 .idea/
 *.iml
-.kotlin
-.gradle
-**/build/
-xcuserdata
-!src/**/build/
-local.properties
-.idea
-.DS_Store
-captures
+captures/
 .externalNativeBuild
 .cxx
+
+# Android
+*.apk
+*.aab
+
+# iOS / macOS
+.DS_Store
+xcuserdata/
+*.xcuserstate
+Pods/
 *.xcodeproj/*
 !*.xcodeproj/project.pbxproj
 !*.xcodeproj/xcshareddata/
 !*.xcodeproj/project.xcworkspace/
 !*.xcworkspace/contents.xcworkspacedata
 **/xcshareddata/WorkspaceSettings.xcsettings
+
+# Node
 node_modules/
+functions/lib/
+*.tsbuildinfo
 
 # Secretos y configuración privada (nunca versionar)
 google-services.json
@@ -28,30 +40,18 @@ GoogleService-Info.plist
 *.jks
 *.keystore
 .env
-functions/node_modules/
-functions/lib/
+.env.*
 service-account*.json
+*-service-account*.json
 *-adminsdk-*.json
 secrets/
+*.p8
 
 # Firebase CLI y emulador
 .firebase/
 firebase-debug.log
 firestore-debug.log
 ui-debug.log
-rules-tests/.
-# Claves de Apple (APNs) y credenciales de servicio
-*.p8
-*-service-account*.json
-rules-tests/node_modules/.env.*
-captures/
-*.apk
-*.aab
 
-# iOS / macOS
-xcuserdata/
-*.xcuserstate.DS_Store
-Pods/
-.log
+# Logs
 *.log
-rules-tests/node_modules/
