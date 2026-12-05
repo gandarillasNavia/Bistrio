@@ -56,6 +56,9 @@ kotlin {
             implementation(libs.firebase.auth)
             implementation(libs.firebase.config)
             implementation(libs.firebase.functions)
+            implementation(libs.coil.compose)
+            implementation(libs.coil.network.ktor3)
+            implementation(libs.ktor.client.core)
             implementation("com.bistrio.ds:shared:1.0.0-SNAPSHOT")
         }
         androidMain.dependencies {
@@ -63,6 +66,11 @@ kotlin {
             implementation(libs.compose.uiTooling)
             implementation(libs.koin.android)
             implementation(libs.androidx.core.ktx)
+            implementation(libs.androidx.activity.compose)
+            implementation(libs.ktor.client.okhttp)
+        }
+        iosMain.dependencies {
+            implementation(libs.ktor.client.darwin)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

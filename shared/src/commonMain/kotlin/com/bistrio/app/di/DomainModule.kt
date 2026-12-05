@@ -16,7 +16,9 @@ import com.bistrio.app.menu.domain.usecase.ObserveAllProductsUseCase
 import com.bistrio.app.menu.domain.usecase.RemoveProductPromotionUseCase
 import com.bistrio.app.menu.domain.usecase.ReorderCategoriesUseCase
 import com.bistrio.app.menu.domain.usecase.SaveCategoryUseCase
+import com.bistrio.app.core.domain.image.PrepareImageUseCase
 import com.bistrio.app.menu.domain.usecase.SaveProductUseCase
+import com.bistrio.app.menu.domain.usecase.UploadProductImageUseCase
 import com.bistrio.app.menu.domain.usecase.SetProductActiveUseCase
 import com.bistrio.app.menu.domain.usecase.SetProductAvailableUseCase
 import com.bistrio.app.menu.domain.usecase.SetProductPromotionUseCase
@@ -44,6 +46,8 @@ val domainModule = module {
     factory { ObserveAllProductsUseCase(get()) }
     factory { GetProductUseCase(get()) }
     factory { SaveProductUseCase(get(), get(), get()) }
+    factory { PrepareImageUseCase(get()) }
+    factory { UploadProductImageUseCase(get(), get()) }
     factory { SetProductActiveUseCase(get(), get()) }
     factory { SetProductAvailableUseCase(get(), get()) }
     factory { SetProductPromotionUseCase(get(), get()) }

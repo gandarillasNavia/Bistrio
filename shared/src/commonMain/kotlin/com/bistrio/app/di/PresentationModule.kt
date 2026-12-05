@@ -28,7 +28,7 @@ val presentationModule = module {
     viewModel { AppUpdateViewModel(get()) }
     viewModel { ConnectivityViewModel(get()) }
     viewModel { ProductListViewModel(get(), get(), get()) }
-    viewModel { params -> ProductFormViewModel(params.getOrNull<String>(), get(), get(), get()) }
+    viewModel { params -> ProductFormViewModel(params.getOrNull<String>(), get(), get(), get(), get(), get()) }
     viewModel { CategoryListViewModel(get(), get(), get(), get()) }
     viewModel { MenuViewModel(get()) }
     viewModel { AvailabilityViewModel(get(), get()) }

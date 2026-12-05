@@ -4,7 +4,7 @@
  Project: Bistrio
  Locale: en-US, English (USA)
  Exported by: Mateoganav
- Exported at: Tue, 01 Dec 2026 17:05:36 -0400
+ Exported at: Sat, 05 Dec 2026 18:36:37 -0400
 -->
 <resources>
     <string name="app_name">Bistrio</string>
@@ -196,4 +196,12 @@
     <string name="tracking_pending_payment_hint">Your order is confirmed once we receive the payment.</string>
     <string name="tracking_ready_hint">Your order is ready! Come pick it up.</string>
     <string name="tracking_cancelled_message">This order was cancelled and you were not charged.</string>
+    <string name="product_form_image">Image</string>
+    <string name="product_form_image_choose">Choose image</string>
+    <string name="product_form_image_change">Change image</string>
+    <string name="product_form_image_processing">Preparing image…</string>
+    <string name="product_form_image_invalid">That file is not an image that can be used.</string>
+    <string name="product_form_image_too_large">The image is too large (15 MB maximum).</string>
+    <string name="product_form_image_upload_failed">The product was saved, but the image could not be uploaded. Try again.</string>
+    <string name="product_form_image_description">Product image</string>
 </resources>

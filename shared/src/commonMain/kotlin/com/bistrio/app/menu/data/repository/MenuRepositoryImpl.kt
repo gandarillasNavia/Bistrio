@@ -28,7 +28,7 @@ class MenuRepositoryImpl(
         dto.toDomain(id)
     }
 
-    override suspend fun saveProduct(draft: ProductDraft): Result<Unit> = suspendResult {
+    override suspend fun saveProduct(draft: ProductDraft): Result<String> = suspendResult {
         if (draft.id == null) create(draft) else update(draft.id, draft)
     }
 
@@ -81,9 +81,9 @@ class MenuRepositoryImpl(
             }
         }
 
-    private suspend fun create(draft: ProductDraft) {
+    private suspend fun create(draft: ProductDraft): String {
         val audit = auditStamper.forCreate()
-        remote.create(
+        return remote.create(
             ProductDto(
                 name = draft.name,
                 priceCents = draft.price.cents,
@@ -97,7 +97,7 @@ class MenuRepositoryImpl(
         )
     }
 
-    private suspend fun update(id: String, draft: ProductDraft) {
+    private suspend fun update(id: String, draft: ProductDraft): String {
         val current = remote.fetch(id) ?: throw NoSuchElementException("Product $id not found")
         val audit = auditStamper.forUpdate(current)
         remote.save(
@@ -111,5 +111,6 @@ class MenuRepositoryImpl(
                 lastModifiedBy = audit.lastModifiedBy
             )
         )
+        return id
     }
 }

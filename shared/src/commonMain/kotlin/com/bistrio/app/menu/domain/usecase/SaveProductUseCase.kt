@@ -17,7 +17,7 @@ class SaveProductUseCase(
         description: String,
         categoryId: String,
         priceText: String
-    ): Result<Unit> {
+    ): Result<String> {
         val errors = validate(name, description, priceText)
         val price = ParsePrice.parse(priceText)
         if (errors.isNotEmpty() || price == null) {

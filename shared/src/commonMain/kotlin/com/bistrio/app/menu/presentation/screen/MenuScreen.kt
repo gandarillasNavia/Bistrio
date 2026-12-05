@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
@@ -76,6 +77,8 @@ import com.bistrio.ds.components.BistrioCard
 import com.bistrio.ds.components.BistrioTopBar
 import com.bistrio.ds.components.EmptyView
 import com.bistrio.ds.components.PrimaryButton
+import com.bistrio.app.core.presentation.CardImageHeight
+import com.bistrio.app.core.presentation.ProductImage
 import com.bistrio.ds.theme.BistrioTheme
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -299,6 +302,7 @@ private fun PromotionCard(product: Product, now: Long, onClick: () -> Unit) {
                 modifier = Modifier.padding(horizontal = spacing.medium, vertical = spacing.small)
             )
         }
+        ProductImage(product.thumbnailUrl, product.name, Modifier.fillMaxWidth().height(CardImageHeight))
         Text(
             product.name,
             style = MaterialTheme.typography.titleMedium,
@@ -324,6 +328,7 @@ private fun MenuProductCard(
 ) {
     val spacing = BistrioTheme.spacing
     BistrioCard(Modifier.fillMaxWidth()) {
+        ProductImage(product.thumbnailUrl, product.name, Modifier.fillMaxWidth().height(CardImageHeight))
         Text(product.name, style = MaterialTheme.typography.titleMedium)
         if (product.description.isNotBlank()) {
             Text(product.description, style = MaterialTheme.typography.bodyMedium)
