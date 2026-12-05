@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseNotification } from "./notification";
+import { parseNotification } from "./bankNotification";
 
 const payment = { qrId: "Q1", transactionId: "T1", amount: 1.2 };
 

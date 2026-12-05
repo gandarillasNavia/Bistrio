@@ -6,7 +6,7 @@ import { BankError } from "./bank/client";
 import { QR_VALIDITY_MS, bankAmount, boliviaDate, clientStatusOf, ClientPaymentStatus, BANK_PAID } from "./bank/qr";
 import { confirmPayment, PAID_STATUSES } from "./confirm";
 import { ProductData, OrderLine, serverTotal } from "./pricing";
-import { parseNotification } from "./notification";
+import { parseNotification } from "./bankNotification";
 import { BANK_SECRETS } from "./secrets";
 
 const OPTIONS = { region: "us-central1", secrets: BANK_SECRETS } as const;
