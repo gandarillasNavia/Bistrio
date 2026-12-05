@@ -7,6 +7,4 @@ export const BANK_ACCOUNT = defineSecret("BANK_ACCOUNT");
 
 export const BANK_SECRETS = [BANK_USER, BANK_PASSWORD, BANK_AES_KEY, BANK_ACCOUNT];
 
-export const BANK_BASE_URL = defineString("BANK_BASE_URL", {
-  default: "https://apimktdesa.baneco.com.bo/ApiGateway/",
-});
+export const BANK_BASE_URL = defineString("BANK_BASE_URL");

@@ -1,4 +1,4 @@
-import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { HttpsError, onCall, onRequest } from "firebase-functions/v2/https";
 import { logger } from "firebase-functions/v2";
 import { DocumentReference, getFirestore } from "firebase-admin/firestore";
 import { bank } from "./bank";
@@ -6,6 +6,7 @@ import { BankError } from "./bank/client";
 import { QR_VALIDITY_MS, bankAmount, boliviaDate, clientStatusOf, ClientPaymentStatus, BANK_PAID } from "./bank/qr";
 import { confirmPayment, PAID_STATUSES } from "./confirm";
 import { ProductData, OrderLine, serverTotal } from "./pricing";
+import { parseNotification } from "./notification";
 import { BANK_SECRETS } from "./secrets";
 
 const OPTIONS = { region: "us-central1", secrets: BANK_SECRETS } as const;
@@ -127,3 +128,29 @@ async function verifiedStatus(
   }
   return clientStatusOf(status.statusCode);
 }
+
+export const notifyQrPayment = onRequest(OPTIONS, async (req, res) => {
+  const ok = { responseCode: 0, message: "" };
+  try {
+    const notified = parseNotification(req.body);
+    if (!notified) {
+      logger.warn("Bank notification without a usable payment");
+      res.json(ok);
+      return;
+    }
+    const orders = await getFirestore().collection("orders").where("qrId", "==", notified.qrId).limit(1).get();
+    if (orders.empty) {
+      logger.warn("Bank notification for an unknown QR", { qrId: notified.qrId });
+      res.json(ok);
+      return;
+    }
+    const status = await bank().statusQr(notified.qrId);
+    if (status.statusCode === BANK_PAID && status.payment) {
+      const result = await confirmPayment(orders.docs[0].ref, status.payment);
+      logger.info("Bank notification processed", { qrId: notified.qrId, result });
+    }
+  } catch (e) {
+    logger.error("Bank notification failed", { message: e instanceof Error ? e.message : String(e) });
+  }
+  res.json(ok);
+});

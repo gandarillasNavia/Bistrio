@@ -58,3 +58,4 @@ ui-debug.log
 
 # Variables de entorno de funciones por proyecto (producción del banco)
 functions/.env.*
+!functions/.env.example

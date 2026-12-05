@@ -1,5 +1,6 @@
 import { DocumentReference, getFirestore } from "firebase-admin/firestore";
 import { BankPayment } from "./bank/client";
+import { StockData, stockAfterSale } from "./stock";
 
 export type ConfirmResult = "CONFIRMED" | "ALREADY_CONFIRMED" | "TO_REVIEW";
 
@@ -22,6 +23,11 @@ export async function confirmPayment(orderRef: DocumentReference, payment: BankP
     const paymentId = payment.transactionId ?? payment.qrId;
     const stamp = { lastModifiedAt: Date.now(), lastModifiedBy: "system" };
     if (decision === "CONFIRMED") {
+      const db = getFirestore();
+      const productRefs = order.items.map((i: { productId: string }) => db.doc(`products/${i.productId}`));
+      const snapshots = await tx.getAll(...productRefs);
+      const newStock = stockAfterSale(order.items, snapshots.map((s) => (s.exists ? (s.data() as StockData) : undefined)));
+      newStock.forEach((stock, productId) => tx.update(db.doc(`products/${productId}`), { stock, ...stamp }));
       tx.update(orderRef, {
         status: "CONFIRMED",
         paymentId,
