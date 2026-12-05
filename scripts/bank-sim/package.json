@@ -1,0 +1,8 @@
+{
+  "name": "bank-sim",
+  "private": true,
+  "description": "Simula el pago de un QR en el ambiente de certificación del banco (solo pruebas)",
+  "type": "module",
+  "scripts": { "pay": "node pay-qr.mjs" },
+  "dependencies": { "jsqr": "^1.4.0", "pngjs": "^7.0.0" }
+}

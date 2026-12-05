@@ -69,6 +69,15 @@ test('cliente: no confirma su pedido ni escribe datos de pago; sí cancela', asy
   await assertSucceeds(updateDoc(doc(as('cust1'), 'orders/o1'), { status: 'CANCELLED', cancelledAt: 2000, ...touch('cust1') }));
 });
 
+test('cobros QR: ningún cliente ni el personal los lee o escribe (solo el servidor)', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'qrCharges/o1'), { qrId: 'Q1', qrImage: 'IMG', expiresAt: 1, attempt: 1 });
+  });
+  await assertFails(getDoc(doc(as('cust1'), 'qrCharges/o1')));
+  await assertFails(getDoc(doc(as('staff1'), 'qrCharges/o1')));
+  await assertFails(setDoc(doc(as('admin1'), 'qrCharges/o1'), { qrId: 'X' }));
+});
+
 test('cliente: crea su pedido sin campos de pago', async () => {
   const order = { customerId: 'cust1', status: 'PENDING_PAYMENT', totalCents: 700, items: [{ productId: 'p1' }], ...audit('cust1') };
   await assertSucceeds(setDoc(doc(as('cust1'), 'orders/o9'), order));

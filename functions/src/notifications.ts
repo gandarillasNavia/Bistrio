@@ -14,7 +14,6 @@ export function formatBolivianos(cents: number): string {
   return `Bs ${(cents / 100).toFixed(2)}`;
 }
 
-/** Tells every staff device that a paid order arrived. */
 export async function notifyStaffOfPaidOrder(orderId: string, order: OrderNotificationData): Promise<void> {
   await getMessaging().send({
     topic: STAFF_TOPIC,
@@ -24,7 +23,6 @@ export async function notifyStaffOfPaidOrder(orderId: string, order: OrderNotifi
   });
 }
 
-/** Tells the customer that the order is ready, on every device that has a token, and prunes the dead tokens. */
 export async function notifyCustomerOrderReady(orderId: string, customerId: string): Promise<void> {
   const userRef = getFirestore().doc(`users/${customerId}`);
   const user = await userRef.get();
