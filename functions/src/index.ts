@@ -6,12 +6,10 @@ import { OrderLine, ProductData, serverTotal } from "./pricing";
 
 initializeApp();
 
+export { createQrCharge, cancelQrCharge, verifyQrPayment } from "./payments";
+
 const REGION = "us-central1";
 
-/**
- * Cross-checks the total the app sent against the prices stored in Firestore: the customer cannot set their own
- * price. The QR (HU-38) is generated from `serverTotalCents`. No notification here: a new order is still unpaid.
- */
 export const onOrderCreated = onDocumentCreated({ document: "orders/{id}", region: REGION }, async (event) => {
   const order = event.data?.data();
   if (!order) return;
@@ -26,7 +24,6 @@ export const onOrderCreated = onDocumentCreated({ document: "orders/{id}", regio
   });
 });
 
-/** Sends the push notifications that depend on a status change. It only fires when `status` changes. */
 export const onOrderUpdated = onDocumentUpdated({ document: "orders/{id}", region: REGION }, async (event) => {
   const before = event.data?.before.data();
   const after = event.data?.after.data();

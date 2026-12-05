@@ -6,7 +6,7 @@
   "main": "lib/index.js",
   "scripts": {
     "build": "tsc",
-    "test": "tsc && node --test lib/pricing.spec.js",
+    "test": "tsc && node --test lib/pricing.spec.js lib/confirm.spec.js lib/bank/bank.spec.js",
     "deploy": "firebase deploy --only functions"
   },
   "dependencies": {
