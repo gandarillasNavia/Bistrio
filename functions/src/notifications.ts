@@ -4,6 +4,49 @@ import { getFirestore, FieldValue } from "firebase-admin/firestore";
 export const STAFF_TOPIC = "staff";
 const CHANNEL_ID = "orders";
 
+export interface SentStore {
+  tryCreate(key: string): Promise<boolean>;
+  remove(key: string): Promise<void>;
+}
+
+export function firestoreSentStore(): SentStore {
+  const col = () => getFirestore().collection("sentNotifications");
+  return {
+    async tryCreate(key) {
+      try {
+        await col().doc(key).create({ createdAt: Date.now() });
+        return true;
+      } catch (e) {
+        if ((e as { code?: number }).code === 6) return false; // ALREADY_EXISTS
+        throw e;
+      }
+    },
+    async remove(key) {
+      await col().doc(key).delete();
+    },
+  };
+}
+
+export async function sendOnce(key: string, send: () => Promise<void>, store: SentStore): Promise<boolean> {
+  if (!(await store.tryCreate(key))) return false;
+  try {
+    await send();
+  } catch (e) {
+    await store.remove(key);
+    throw e;
+  }
+  return true;
+}
+
+export function staffMessage(orderId: string, order: OrderNotificationData) {
+  return {
+    topic: STAFF_TOPIC,
+    notification: { title: "Pedido pagado", body: `${order.customerName} · ${formatBolivianos(order.totalCents)}` },
+    data: { orderId, type: "NEW_ORDER" },
+    android: { priority: "high" as const, notification: { channelId: CHANNEL_ID } },
+  };
+}
+
 export interface OrderNotificationData {
   customerId: string;
   customerName: string;
@@ -14,13 +57,10 @@ export function formatBolivianos(cents: number): string {
   return `Bs ${(cents / 100).toFixed(2)}`;
 }
 
-export async function notifyStaffOfPaidOrder(orderId: string, order: OrderNotificationData): Promise<void> {
-  await getMessaging().send({
-    topic: STAFF_TOPIC,
-    notification: { title: "Pedido pagado", body: `${order.customerName} · ${formatBolivianos(order.totalCents)}` },
-    data: { orderId, type: "NEW_ORDER" },
-    android: { notification: { channelId: CHANNEL_ID } },
-  });
+export async function notifyStaffOfPaidOrder(orderId: string, order: OrderNotificationData): Promise<boolean> {
+  return sendOnce(`${orderId}_NEW_ORDER`, async () => {
+    await getMessaging().send(staffMessage(orderId, order));
+  }, firestoreSentStore());
 }
 
 export async function notifyCustomerOrderReady(orderId: string, customerId: string): Promise<void> {
