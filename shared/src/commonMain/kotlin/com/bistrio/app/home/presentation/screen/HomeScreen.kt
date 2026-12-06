@@ -25,6 +25,7 @@ import com.bistrio.app.resources.home_admin_products
 import com.bistrio.app.resources.home_availability
 import com.bistrio.app.resources.home_customer
 import com.bistrio.app.resources.home_partner
+import com.bistrio.app.resources.home_staff_orders
 import com.bistrio.app.resources.home_sign_out
 import com.bistrio.ds.components.PrimaryButton
 import com.bistrio.ds.theme.BistrioTheme
@@ -35,6 +36,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun HomeScreen(
     role: Role,
     onSignedOut: () -> Unit,
+    onOpenOrders: () -> Unit = {},
     onOpenProducts: () -> Unit = {},
     onOpenCategories: () -> Unit = {},
     onOpenAvailability: () -> Unit = {},
@@ -60,6 +62,11 @@ fun HomeScreen(
         Text(stringResource(title), style = MaterialTheme.typography.headlineMedium)
         if (role != Role.CUSTOMER) {
             Spacer(Modifier.height(BistrioTheme.spacing.large))
+            PrimaryButton(
+                text = stringResource(Res.string.home_staff_orders),
+                onClick = onOpenOrders
+            )
+            Spacer(Modifier.height(BistrioTheme.spacing.medium))
             PrimaryButton(
                 text = stringResource(Res.string.home_availability),
                 onClick = onOpenAvailability

@@ -4,7 +4,7 @@
  Project: Bistrio
  Locale: en-US, English (USA)
  Exported by: Mateoganav
- Exported at: Sat, 05 Dec 2026 18:36:37 -0400
+ Exported at: Sun, 06 Dec 2026 10:56:28 -0400
 -->
 <resources>
     <string name="app_name">Bistrio</string>
@@ -204,4 +204,15 @@
     <string name="product_form_image_too_large">The image is too large (15 MB maximum).</string>
     <string name="product_form_image_upload_failed">The product was saved, but the image could not be uploaded. Try again.</string>
     <string name="product_form_image_description">Product image</string>
+    <string name="home_staff_orders">Customer orders</string>
+    <string name="staff_orders_title">Customer orders</string>
+    <string name="staff_orders_empty_title">There are no active orders</string>
+    <string name="staff_orders_empty_message">Paid orders will appear here right away.</string>
+    <string name="staff_orders_section">%1$s (%2$d)</string>
+    <string name="staff_orders_item">%1$d × %2$s</string>
+    <string name="staff_orders_phone">Phone: %1$s</string>
+    <string name="staff_orders_action_start">Start preparing</string>
+    <string name="staff_orders_action_ready">Mark as ready</string>
+    <string name="staff_orders_action_deliver">Mark as delivered</string>
+    <string name="staff_orders_stale">The order already changed state. The list was updated.</string>
 </resources>

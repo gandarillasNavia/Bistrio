@@ -24,4 +24,14 @@ class FakeOrderRepository : OrderRepository {
     override fun observeOrder(id: String): Flow<Order?> = orders.map { list -> list.firstOrNull { it.id == id } }
 
     override fun observeMyOrders(): Flow<List<Order>> = orders
+
+    override fun observeActiveOrders(): Flow<List<Order>> = orders
+
+    var advanced: Triple<String, OrderStatus, OrderStatus>? = null
+    var advanceResult: Result<Unit> = Result.success(Unit)
+
+    override suspend fun advance(id: String, from: OrderStatus, to: OrderStatus): Result<Unit> {
+        advanced = Triple(id, from, to)
+        return advanceResult
+    }
 }
