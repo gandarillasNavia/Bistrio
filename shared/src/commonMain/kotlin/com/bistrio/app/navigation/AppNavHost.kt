@@ -1,9 +1,14 @@
 package com.bistrio.app.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.bistrio.app.auth.domain.model.Role
@@ -24,12 +29,14 @@ import com.bistrio.app.order.presentation.screen.OrdersScreen
 import com.bistrio.app.payment.presentation.screen.PaymentScreen
 import com.bistrio.app.order.presentation.viewmodel.CartEvent
 import com.bistrio.app.order.presentation.viewmodel.CartViewModel
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun AppNavHost() {
     val nav = rememberNavController()
     val cartViewModel: CartViewModel = koinViewModel()
+    OpenOrderFromNotice(nav)
     NavHost(navController = nav, startDestination = NavRoute.Splash) {
         composable<NavRoute.Splash> {
             SplashScreen(onDestination = { destination ->
@@ -141,4 +148,22 @@ private fun StartDestination.toRoute(): NavRoute = when (this) {
 
 private fun NavHostController.goToLogin() {
     navigate(NavRoute.Login) { popUpTo(graph.id) { inclusive = true } }
+}
+
+@Composable
+private fun OpenOrderFromNotice(nav: NavHostController) {
+    val link: PendingOrderLink = koinInject()
+    val orderId by link.orderId.collectAsState()
+    val current by nav.currentBackStackEntryAsState()
+    LaunchedEffect(orderId, current) {
+        val id = orderId ?: return@LaunchedEffect
+        val destination = current?.destination ?: return@LaunchedEffect
+        when {
+            destination.hasRoute<NavRoute.CustomerHome>() -> {
+                link.consume()
+                nav.navigate(NavRoute.OrderTracking(id))
+            }
+            !destination.hasRoute<NavRoute.Splash>() -> link.consume()
+        }
+    }
 }

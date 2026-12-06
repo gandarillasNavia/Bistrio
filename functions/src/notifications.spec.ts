@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sendOnce, SentStore, staffMessage } from "./notifications";
+import { readyMessage, sendOnce, SentStore, staffMessage } from "./notifications";
 
 function memoryStore(): SentStore & { keys: Set<string> } {
   const keys = new Set<string>();
@@ -51,4 +51,21 @@ test("the staff notice goes to the staff topic with the order id and the orders 
   assert.deepEqual(m.data, { orderId: "o1", type: "NEW_ORDER" });
   assert.equal(m.android.notification.channelId, "orders");
   assert.equal(m.android.priority, "high");
+});
+
+test("the ready notice goes to the customer tokens and carries the order id so the app opens its tracking", () => {
+  const m = readyMessage("o7", ["t1", "t2"]);
+  assert.deepEqual(m.tokens, ["t1", "t2"]);
+  assert.deepEqual(m.data, { orderId: "o7", type: "ORDER_READY" });
+  assert.equal(m.android.notification.channelId, "orders");
+  assert.equal(m.android.priority, "high");
+});
+
+test("the ready notice and the staff notice of the same order do not block each other", async () => {
+  const store = memoryStore();
+  let sent = 0;
+  const send = async () => { sent++; };
+  await sendOnce("o1_NEW_ORDER", send, store);
+  await sendOnce("o1_ORDER_READY", send, store);
+  assert.equal(sent, 2);
 });

@@ -7,6 +7,7 @@ import com.bistrio.app.config.presentation.viewmodel.AppUpdateViewModel
 import com.bistrio.app.core.presentation.viewmodel.ConnectivityViewModel
 import com.bistrio.app.home.presentation.viewmodel.HomeViewModel
 import com.bistrio.app.menu.presentation.viewmodel.AvailabilityViewModel
+import com.bistrio.app.navigation.PendingOrderLink
 import com.bistrio.app.menu.presentation.viewmodel.CategoryListViewModel
 import com.bistrio.app.menu.presentation.viewmodel.MenuViewModel
 import com.bistrio.app.menu.presentation.viewmodel.ProductFormViewModel
@@ -21,6 +22,7 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 val presentationModule = module {
+    single { PendingOrderLink() }
     viewModel { LoginViewModel(get()) }
     viewModel { SplashViewModel(get()) }
     viewModel { HomeViewModel(get(), get()) }
