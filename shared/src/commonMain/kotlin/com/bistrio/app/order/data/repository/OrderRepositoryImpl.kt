@@ -10,8 +10,10 @@ import com.bistrio.app.order.data.dto.toDto
 import com.bistrio.app.order.domain.model.Order
 import com.bistrio.app.order.domain.model.OrderDraft
 import com.bistrio.app.order.domain.model.OrderStatus
+import com.bistrio.app.order.domain.model.STAFF_BOARD_STATUSES
 import com.bistrio.app.order.domain.repository.OrderRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.map
 
@@ -52,5 +54,14 @@ class OrderRepositoryImpl(
     override fun observeMyOrders(): Flow<List<Order>> {
         val uid = auth.currentUid() ?: return emptyFlow()
         return remote.observeByCustomer(uid).map { list -> list.map { (id, dto) -> dto.toDomain(id) } }
+    }
+
+    override fun observeActiveOrders(): Flow<List<Order>> =
+        combine(STAFF_BOARD_STATUSES.map { remote.observeByStatus(it.name) }) { groups ->
+            groups.flatMap { group -> group.map { (id, dto) -> dto.toDomain(id) } }
+        }
+
+    override suspend fun advance(id: String, from: OrderStatus, to: OrderStatus): Result<Unit> = suspendResult {
+        remote.advance(id, from.name, to.name, auditStamper::forUpdate)
     }
 }

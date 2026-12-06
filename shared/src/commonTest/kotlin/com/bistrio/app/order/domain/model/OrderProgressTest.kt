@@ -27,3 +27,27 @@ class OrderProgressTest {
         assertTrue(OrderStatus.PENDING_PAYMENT.isInProgress)
     }
 }
+
+class OrderNextStepTest {
+    @Test
+    fun staffMovesAPaidOrderOneStepAtATime() {
+        assertEquals(OrderStatus.IN_PREPARATION, OrderStatus.CONFIRMED.nextStep())
+        assertEquals(OrderStatus.READY, OrderStatus.IN_PREPARATION.nextStep())
+        assertEquals(OrderStatus.DELIVERED, OrderStatus.READY.nextStep())
+    }
+
+    @Test
+    fun thereIsNoStepFromUnpaidOrFinishedOrders() {
+        assertEquals(null, OrderStatus.PENDING_PAYMENT.nextStep())
+        assertEquals(null, OrderStatus.DELIVERED.nextStep())
+        assertEquals(null, OrderStatus.CANCELLED.nextStep())
+    }
+
+    @Test
+    fun theBoardShowsOnlyOrdersTheStaffStillWorks() {
+        assertEquals(
+            listOf(OrderStatus.CONFIRMED, OrderStatus.IN_PREPARATION, OrderStatus.READY),
+            STAFF_BOARD_STATUSES
+        )
+    }
+}

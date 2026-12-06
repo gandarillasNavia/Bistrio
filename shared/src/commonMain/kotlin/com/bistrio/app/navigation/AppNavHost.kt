@@ -26,6 +26,7 @@ import com.bistrio.app.menu.presentation.screen.ProductListScreen
 import com.bistrio.app.order.presentation.screen.CartScreen
 import com.bistrio.app.order.presentation.screen.OrderTrackingScreen
 import com.bistrio.app.order.presentation.screen.OrdersScreen
+import com.bistrio.app.order.presentation.screen.StaffOrdersScreen
 import com.bistrio.app.payment.presentation.screen.PaymentScreen
 import com.bistrio.app.order.presentation.viewmodel.CartEvent
 import com.bistrio.app.order.presentation.viewmodel.CartViewModel
@@ -110,6 +111,7 @@ fun AppNavHost() {
             HomeScreen(
                 role = Role.STAFF,
                 onSignedOut = { nav.goToLogin() },
+                onOpenOrders = { nav.navigate(NavRoute.StaffOrders) },
                 onOpenAvailability = { nav.navigate(NavRoute.Availability) }
             )
         }
@@ -117,11 +119,13 @@ fun AppNavHost() {
             HomeScreen(
                 role = Role.ADMIN,
                 onSignedOut = { nav.goToLogin() },
+                onOpenOrders = { nav.navigate(NavRoute.StaffOrders) },
                 onOpenProducts = { nav.navigate(NavRoute.AdminProducts) },
                 onOpenCategories = { nav.navigate(NavRoute.AdminCategories) },
                 onOpenAvailability = { nav.navigate(NavRoute.Availability) }
             )
         }
+        composable<NavRoute.StaffOrders> { StaffOrdersScreen(onBack = { nav.popBackStack() }) }
         composable<NavRoute.Availability> { AvailabilityScreen(onBack = { nav.popBackStack() }) }
         composable<NavRoute.AdminCategories> { CategoryListScreen(onBack = { nav.popBackStack() }) }
         composable<NavRoute.AdminProducts> {

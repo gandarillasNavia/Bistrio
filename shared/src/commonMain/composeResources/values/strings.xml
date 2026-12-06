@@ -4,7 +4,7 @@
  Project: Bistrio
  Locale: es-BO, Spanish (Bolivia)
  Exported by: Mateoganav
- Exported at: Sat, 05 Dec 2026 18:36:37 -0400
+ Exported at: Sun, 06 Dec 2026 10:56:27 -0400
 -->
 <resources>
     <string name="app_name">Bistrio</string>
@@ -204,4 +204,15 @@
     <string name="product_form_image_too_large">La imagen es demasiado grande (máximo 15 MB).</string>
     <string name="product_form_image_upload_failed">El producto se guardó, pero no se pudo subir la imagen. Inténtalo de nuevo.</string>
     <string name="product_form_image_description">Imagen del producto</string>
+    <string name="home_staff_orders">Pedidos de clientes</string>
+    <string name="staff_orders_title">Pedidos de clientes</string>
+    <string name="staff_orders_empty_title">No hay pedidos activos</string>
+    <string name="staff_orders_empty_message">Los pedidos pagados aparecerán aquí al instante.</string>
+    <string name="staff_orders_section">%1$s (%2$d)</string>
+    <string name="staff_orders_item">%1$d × %2$s</string>
+    <string name="staff_orders_phone">Tel.: %1$s</string>
+    <string name="staff_orders_action_start">Empezar a preparar</string>
+    <string name="staff_orders_action_ready">Marcar como listo</string>
+    <string name="staff_orders_action_deliver">Marcar como entregado</string>
+    <string name="staff_orders_stale">El pedido ya cambió de estado. La lista se actualizó.</string>
 </resources>

@@ -69,6 +69,28 @@ test('cliente: no confirma su pedido ni escribe datos de pago; sí cancela', asy
   await assertSucceeds(updateDoc(doc(as('cust1'), 'orders/o1'), { status: 'CANCELLED', cancelledAt: 2000, ...touch('cust1') }));
 });
 
+test('pedidos: el personal solo avanza un paso un pedido pagado y no toca nada más', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await setDoc(doc(db, 'orders/c1'), { customerId: 'cust1', status: 'CONFIRMED', totalCents: 1000, items: [{ productId: 'p1' }], ...audit('cust1') });
+  });
+  const order = (uid) => doc(as(uid), 'orders/c1');
+  await assertFails(updateDoc(order('staff1'), { status: 'READY', ...touch('staff1') })); // salta un paso
+  await assertFails(updateDoc(order('staff1'), { status: 'IN_PREPARATION', totalCents: 1, ...touch('staff1') }));
+  await assertFails(updateDoc(order('staff1'), { status: 'IN_PREPARATION', ...touch('admin1') }));
+  await assertFails(updateDoc(order('staff2'), { status: 'IN_PREPARATION', ...touch('staff2') })); // personal inactivo
+  await assertFails(updateDoc(order('cust1'), { status: 'IN_PREPARATION', ...touch('cust1') }));
+  await assertSucceeds(updateDoc(order('staff1'), { status: 'IN_PREPARATION', ...touch('staff1') }));
+  await assertSucceeds(updateDoc(order('admin1'), { status: 'READY', ...touch('admin1', 2500) }));
+  await assertSucceeds(updateDoc(order('staff1'), { status: 'DELIVERED', ...touch('staff1', 3000) }));
+  await assertFails(updateDoc(order('staff1'), { status: 'READY', ...touch('staff1', 4000) })); // no retrocede
+});
+
+test('pedidos: el personal no confirma un pedido sin pagar', async () => {
+  await assertFails(updateDoc(doc(as('staff1'), 'orders/o1'), { status: 'CONFIRMED', ...touch('staff1') }));
+  await assertFails(updateDoc(doc(as('admin1'), 'orders/o1'), { status: 'CONFIRMED', ...touch('admin1') }));
+});
+
 test('cobros QR: ningún cliente ni el personal los lee o escribe (solo el servidor)', async () => {
   await env.withSecurityRulesDisabled(async (ctx) => {
     await setDoc(doc(ctx.firestore(), 'qrCharges/o1'), { qrId: 'Q1', qrImage: 'IMG', expiresAt: 1, attempt: 1 });

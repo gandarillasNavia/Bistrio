@@ -14,6 +14,7 @@ import com.bistrio.app.menu.presentation.viewmodel.ProductFormViewModel
 import com.bistrio.app.menu.presentation.viewmodel.ProductListViewModel
 import com.bistrio.app.menu.presentation.viewmodel.PromotionViewModel
 import com.bistrio.app.menu.presentation.viewmodel.StockViewModel
+import com.bistrio.app.order.presentation.viewmodel.StaffOrdersViewModel
 import com.bistrio.app.order.presentation.viewmodel.CartViewModel
 import com.bistrio.app.order.presentation.viewmodel.OrderTrackingViewModel
 import com.bistrio.app.order.presentation.viewmodel.OrdersViewModel
@@ -34,6 +35,7 @@ val presentationModule = module {
     viewModel { CategoryListViewModel(get(), get(), get(), get()) }
     viewModel { MenuViewModel(get()) }
     viewModel { AvailabilityViewModel(get(), get()) }
+    viewModel { StaffOrdersViewModel(get(), get()) }
     viewModel { PromotionViewModel(get(), get()) }
     viewModel { StockViewModel(get()) }
     viewModel { CartViewModel(get(), get()) }

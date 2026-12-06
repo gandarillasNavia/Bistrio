@@ -56,7 +56,11 @@ service cloud.firestore {
         && !request.resource.data.keys().hasAny(['totalMatches','serverTotalCents','qrId','qrExpiresAt','transactionId',
                                                  'paymentId','paidAt','paidAmountCents','paymentToReview']);
       allow read: if signedIn() && (resource.data.customerId == request.auth.uid || isStaff());
-      allow update: if auditOnUpdate() && (isStaff() ||
+      allow update: if auditOnUpdate() && (
+        (isStaff() && onlyChanges(['status'].concat(audit()))
+          && ((resource.data.status == 'CONFIRMED' && request.resource.data.status == 'IN_PREPARATION')
+           || (resource.data.status == 'IN_PREPARATION' && request.resource.data.status == 'READY')
+           || (resource.data.status == 'READY' && request.resource.data.status == 'DELIVERED'))) ||
         (signedIn() && resource.data.customerId == request.auth.uid
           && resource.data.status == 'PENDING_PAYMENT' && request.resource.data.status == 'CANCELLED'
           && onlyChanges(['status','cancelledAt'].concat(audit()))));

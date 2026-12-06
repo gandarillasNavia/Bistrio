@@ -24,8 +24,12 @@ data class Order(
     val total: Money,
     val note: String,
     val status: OrderStatus,
-    val createdAt: Long = 0
+    val createdAt: Long = 0,
+    val customerName: String = "",
+    val customerPhone: String? = null
 )
+
+class StaleOrderException : Exception("The order is no longer in the state that was shown")
 
 class EmptyCartException : Exception("The cart is empty")
 

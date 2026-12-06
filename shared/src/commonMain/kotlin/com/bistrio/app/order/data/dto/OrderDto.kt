@@ -40,5 +40,7 @@ fun OrderDto.toDomain(id: String) = Order(
     total = Money(totalCents),
     note = note,
     status = OrderStatus.valueOf(status),
-    createdAt = createdAt
+    createdAt = createdAt,
+    customerName = customerName,
+    customerPhone = customerPhone
 )

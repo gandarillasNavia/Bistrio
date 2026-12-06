@@ -26,6 +26,8 @@ import com.bistrio.app.menu.domain.usecase.SetProductAvailableUseCase
 import com.bistrio.app.menu.domain.usecase.SetProductPromotionUseCase
 import com.bistrio.app.menu.domain.usecase.SetProductStockUseCase
 import com.bistrio.app.menu.domain.usecase.ValidateProductUseCase
+import com.bistrio.app.order.domain.usecase.AdvanceOrderStatusUseCase
+import com.bistrio.app.order.domain.usecase.ObserveActiveOrdersUseCase
 import com.bistrio.app.order.domain.usecase.GetOrderUseCase
 import com.bistrio.app.order.domain.usecase.ObserveMyOrdersUseCase
 import com.bistrio.app.order.domain.usecase.ObserveOrderUseCase
@@ -33,6 +35,8 @@ import com.bistrio.app.order.domain.usecase.PlaceOrderUseCase
 import org.koin.dsl.module
 
 val domainModule = module {
+    factory { ObserveActiveOrdersUseCase(get()) }
+    factory { AdvanceOrderStatusUseCase(get()) }
     factory { SignInUseCase(get()) }
     factory { GetStartDestinationUseCase(get()) }
     factory { SignOutUseCase(get(), get()) }
