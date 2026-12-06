@@ -63,23 +63,29 @@ export async function notifyStaffOfPaidOrder(orderId: string, order: OrderNotifi
   }, firestoreSentStore());
 }
 
-export async function notifyCustomerOrderReady(orderId: string, customerId: string): Promise<void> {
-  const userRef = getFirestore().doc(`users/${customerId}`);
-  const user = await userRef.get();
-  const tokens: string[] = user.data()?.fcmTokens ?? [];
-  if (tokens.length === 0) return;
-  const result = await getMessaging().sendEachForMulticast({
+export function readyMessage(orderId: string, tokens: string[]) {
+  return {
     tokens,
     notification: { title: "Tu pedido está listo", body: "Puedes pasar a recogerlo" },
     data: { orderId, type: "ORDER_READY" },
-    android: { notification: { channelId: CHANNEL_ID } },
-  });
-  const dead = tokens.filter((_, i) => !result.responses[i].success);
-  if (dead.length > 0) {
-    await userRef.update({
-      fcmTokens: FieldValue.arrayRemove(...dead),
-      lastModifiedAt: Date.now(),
-      lastModifiedBy: "system",
-    });
-  }
+    android: { priority: "high" as const, notification: { channelId: CHANNEL_ID } },
+  };
+}
+
+export async function notifyCustomerOrderReady(orderId: string, customerId: string): Promise<boolean> {
+  return sendOnce(`${orderId}_ORDER_READY`, async () => {
+    const userRef = getFirestore().doc(`users/${customerId}`);
+    const user = await userRef.get();
+    const tokens: string[] = user.data()?.fcmTokens ?? [];
+    if (tokens.length === 0) return;
+    const result = await getMessaging().sendEachForMulticast(readyMessage(orderId, tokens));
+    const dead = tokens.filter((_, i) => !result.responses[i].success);
+    if (dead.length > 0) {
+      await userRef.update({
+        fcmTokens: FieldValue.arrayRemove(...dead),
+        lastModifiedAt: Date.now(),
+        lastModifiedBy: "system",
+      });
+    }
+  }, firestoreSentStore());
 }
