@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Bistrio</string>
+    <string name="notification_channel_orders">Pedidos</string>
 </resources>

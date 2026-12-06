@@ -27,6 +27,11 @@ import com.bistrio.app.core.domain.image.ImageProcessor
 import com.bistrio.app.menu.data.repository.ProductImageRepositoryImpl
 import com.bistrio.app.menu.domain.repository.ProductImageRepository
 import com.bistrio.app.payment.data.export.PlatformQrExporter
+import com.bistrio.app.push.data.datasource.PushTokenRemoteDataSource
+import com.bistrio.app.push.data.repository.PushTokenRepositoryImpl
+import com.bistrio.app.push.domain.repository.PushTokenRepository
+import com.bistrio.app.push.domain.service.PushService
+import com.bistrio.app.push.domain.service.createPushService
 import com.bistrio.app.payment.data.gateway.CloudFunctionsPaymentGateway
 import com.bistrio.app.payment.domain.export.QrExporter
 import com.bistrio.app.payment.domain.gateway.PaymentGateway
@@ -49,6 +54,9 @@ val dataModule = module {
     single<OrderRepository> { OrderRepositoryImpl(get(), get(), get()) }
     single<PaymentGateway> { CloudFunctionsPaymentGateway() }
     single<QrExporter> { PlatformQrExporter() }
+    single<PushService> { createPushService() }
+    single { PushTokenRemoteDataSource() }
+    single<PushTokenRepository> { PushTokenRepositoryImpl(get(), get()) }
     single<ImageProcessor> { PlatformImageProcessor() }
     single<ProductImageRepository> { ProductImageRepositoryImpl() }
 }
