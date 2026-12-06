@@ -54,6 +54,7 @@ import com.bistrio.app.resources.categories_title
 import com.bistrio.app.resources.products_cancel
 import com.bistrio.app.resources.state_error_generic
 import com.bistrio.app.resources.state_error_offline
+import com.bistrio.app.core.presentation.CardsSkeleton
 import com.bistrio.ds.components.BistrioBackButton
 import com.bistrio.ds.components.BistrioCard
 import com.bistrio.ds.components.BistrioTextField
@@ -106,6 +107,7 @@ fun CategoryListScreen(
             ViewStateContent(
                 state = state.categories,
                 onRetry = { viewModel.onEvent(CategoryListEvent.OnRetry) },
+                loading = { CardsSkeleton(count = 4, lines = 2) },
                 isEmpty = { it.isEmpty() },
                 empty = {
                     EmptyView(

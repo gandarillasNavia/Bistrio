@@ -29,6 +29,7 @@ import com.bistrio.app.resources.order_placed_on
 import com.bistrio.app.resources.orders_empty_message
 import com.bistrio.app.resources.orders_empty_title
 import com.bistrio.app.resources.orders_title
+import com.bistrio.app.core.presentation.CardsSkeleton
 import com.bistrio.ds.components.BistrioBackButton
 import com.bistrio.ds.components.BistrioCard
 import com.bistrio.ds.components.BistrioTopBar
@@ -57,6 +58,7 @@ fun OrdersScreen(
             state = state.orders,
             onRetry = { viewModel.onEvent(OrdersEvent.OnRetry) },
             modifier = Modifier.padding(padding),
+            loading = { CardsSkeleton(Modifier.padding(padding), count = 4, lines = 3) },
             isEmpty = { it.isEmpty() },
             empty = {
                 EmptyView(

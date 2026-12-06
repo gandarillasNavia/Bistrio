@@ -21,10 +21,11 @@ fun <T> ViewStateContent(
     modifier: Modifier = Modifier,
     isEmpty: (T) -> Boolean = { false },
     empty: @Composable () -> Unit = { EmptyView(title = stringResource(Res.string.state_empty_title)) },
+    loading: @Composable () -> Unit = { LoadingView(modifier, stringResource(Res.string.state_loading)) },
     content: @Composable (T) -> Unit
 ) {
     when (state) {
-        ViewState.Loading -> LoadingView(modifier, stringResource(Res.string.state_loading))
+        ViewState.Loading -> loading()
         is ViewState.Error -> ErrorView(
             title = stringResource(Res.string.state_error_title),
             message = stringResource(

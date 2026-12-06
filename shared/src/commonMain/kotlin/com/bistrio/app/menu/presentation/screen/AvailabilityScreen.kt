@@ -48,6 +48,7 @@ import com.bistrio.app.resources.state_error_offline
 import com.bistrio.app.resources.stock_change
 import com.bistrio.app.resources.stock_quantity
 import com.bistrio.app.resources.stock_track
+import com.bistrio.app.core.presentation.CardsSkeleton
 import com.bistrio.ds.components.BistrioBackButton
 import com.bistrio.ds.components.BistrioCard
 import com.bistrio.ds.components.BistrioTopBar
@@ -100,6 +101,7 @@ fun AvailabilityScreen(
         ViewStateContent(
             state = state.sections,
             onRetry = { viewModel.onEvent(AvailabilityEvent.OnRetry) },
+            loading = { CardsSkeleton(Modifier.padding(padding), count = 6, lines = 4) },
             isEmpty = { it.isEmpty() },
             empty = {
                 EmptyView(

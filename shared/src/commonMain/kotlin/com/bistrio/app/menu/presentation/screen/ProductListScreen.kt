@@ -57,6 +57,7 @@ import com.bistrio.app.resources.promotion_label_running
 import com.bistrio.app.resources.promotion_label_scheduled
 import com.bistrio.app.resources.state_error_generic
 import com.bistrio.app.resources.state_error_offline
+import com.bistrio.app.core.presentation.CardsSkeleton
 import com.bistrio.ds.components.BistrioBackButton
 import com.bistrio.ds.components.BistrioCard
 import com.bistrio.ds.components.BistrioTopBar
@@ -121,6 +122,7 @@ fun ProductListScreen(
             ViewStateContent(
                 state = state.products,
                 onRetry = { viewModel.onEvent(ProductListEvent.OnRetry) },
+                loading = { CardsSkeleton(count = 6, lines = 3) },
                 isEmpty = { it.isEmpty() },
                 empty = {
                     EmptyView(
