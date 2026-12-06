@@ -73,6 +73,8 @@ import com.bistrio.app.resources.menu_my_orders
 import com.bistrio.app.resources.menu_title
 import com.bistrio.app.resources.menu_uncategorized
 import com.bistrio.app.resources.order_add
+import com.bistrio.app.core.presentation.CardsSkeleton
+import com.bistrio.app.core.presentation.ChipsSkeleton
 import com.bistrio.ds.components.BistrioCard
 import com.bistrio.ds.components.BistrioTopBar
 import com.bistrio.ds.components.EmptyView
@@ -181,6 +183,7 @@ private fun MenuScreen(
             ViewStateContent(
                 state = state.sections,
                 onRetry = { viewModel.onEvent(MenuEvent.OnRetry) },
+                loading = { CardsSkeleton(header = { ChipsSkeleton() }) },
                 isEmpty = { it.isEmpty() },
                 empty = {
                     EmptyView(

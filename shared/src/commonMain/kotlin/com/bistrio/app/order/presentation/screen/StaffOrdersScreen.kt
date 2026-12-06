@@ -48,6 +48,7 @@ import com.bistrio.app.resources.staff_orders_title
 import com.bistrio.app.resources.state_error_generic
 import com.bistrio.app.resources.state_error_offline
 import com.bistrio.app.resources.tracking_note
+import com.bistrio.app.core.presentation.CardsSkeleton
 import com.bistrio.ds.components.BistrioBackButton
 import com.bistrio.ds.components.BistrioCard
 import com.bistrio.ds.components.BistrioTopBar
@@ -88,6 +89,7 @@ fun StaffOrdersScreen(onBack: () -> Unit, viewModel: StaffOrdersViewModel = koin
             state = state.orders,
             onRetry = { viewModel.onEvent(StaffOrdersEvent.OnRetry) },
             modifier = Modifier.padding(padding),
+            loading = { CardsSkeleton(Modifier.padding(padding), count = 4, lines = 5) },
             isEmpty = { it.isEmpty() },
             empty = {
                 EmptyView(
