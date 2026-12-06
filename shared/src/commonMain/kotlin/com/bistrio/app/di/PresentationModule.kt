@@ -23,7 +23,7 @@ import org.koin.dsl.module
 val presentationModule = module {
     viewModel { LoginViewModel(get()) }
     viewModel { SplashViewModel(get()) }
-    viewModel { HomeViewModel(get()) }
+    viewModel { HomeViewModel(get(), get()) }
     viewModel { RegisterViewModel(get()) }
     viewModel { AppUpdateViewModel(get()) }
     viewModel { ConnectivityViewModel(get()) }
