@@ -151,7 +151,7 @@ private fun ProductDetailScreen(
 }
 
 @Composable
-private fun ProductDetail(
+internal fun ProductDetail(
     product: Product,
     quantity: Int,
     onAdd: () -> Unit,

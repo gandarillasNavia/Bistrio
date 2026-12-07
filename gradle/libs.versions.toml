@@ -1,4 +1,6 @@
 [versions]
+robolectric = "4.16"
+junit = "4.13.2"
 agp = "9.0.1"
 android-compileSdk = "37"
 android-minSdk = "24"
@@ -7,6 +9,7 @@ androidx-activity = "1.13.0"
 androidx-core = "1.16.0"
 androidx-lifecycle = "2.11.0-beta01"
 composeMultiplatform = "1.11.1"
+androidxComposeTest = "1.12.1"
 material3 = "1.11.0-alpha07"
 detekt = "2.0.0-alpha.6"
 firebaseBom = "35.0.0"
@@ -25,6 +28,10 @@ coroutines = "1.10.2"
 coil = "3.3.0"
 
 [libraries]
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+junit = { module = "junit:junit", version.ref = "junit" }
+compose-uiTestJunit4 = { module = "org.jetbrains.compose.ui:ui-test-junit4", version.ref = "composeMultiplatform" }
+compose-uiTestManifest = { module = "androidx.compose.ui:ui-test-manifest", version.ref = "androidxComposeTest" }
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
 firebase-database-native = { module = "com.google.firebase:firebase-database" }
 firebase-firestore-native = { module = "com.google.firebase:firebase-firestore" }
