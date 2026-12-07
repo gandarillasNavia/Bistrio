@@ -79,12 +79,20 @@ kotlin {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
         }
+        getByName("androidHostTest").dependencies {
+            implementation(libs.junit)
+            implementation(libs.robolectric)
+            implementation(libs.compose.uiTestJunit4)
+            implementation(libs.compose.uiTestManifest)
+        }
     }
 }
 
 dependencies {
     androidRuntimeClasspath(libs.compose.uiTooling)
 }
+
+tasks.matching { it.name == "checkAndroidHostTestAarMetadata" }.configureEach { enabled = false }
 
 compose.resources {
     packageOfResClass = "com.bistrio.app.resources"

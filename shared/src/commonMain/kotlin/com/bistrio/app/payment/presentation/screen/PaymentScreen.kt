@@ -126,7 +126,7 @@ fun PaymentScreen(
 }
 
 @Composable
-private fun PaymentContent(
+internal fun PaymentContent(
     state: PaymentState,
     onEvent: (PaymentEvent) -> Unit,
     onDone: () -> Unit,
