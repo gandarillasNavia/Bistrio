@@ -4,11 +4,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -20,10 +21,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import com.bistrio.app.menu.domain.model.currentPrice
 import com.bistrio.app.core.domain.time.BoliviaDate
 import com.bistrio.app.core.domain.time.currentTimeMillis
-import com.bistrio.app.core.presentation.CardGridCells
 import com.bistrio.app.core.presentation.LocalIsOnline
 import com.bistrio.app.core.presentation.UiError
 import com.bistrio.app.core.presentation.ViewStateContent
@@ -59,11 +66,8 @@ import com.bistrio.app.resources.state_error_generic
 import com.bistrio.app.resources.state_error_offline
 import com.bistrio.app.core.presentation.CardsSkeleton
 import com.bistrio.ds.components.BistrioBackButton
-import com.bistrio.ds.components.BistrioCard
 import com.bistrio.ds.components.BistrioTopBar
 import com.bistrio.ds.components.EmptyView
-import com.bistrio.ds.components.PrimaryButton
-import com.bistrio.app.core.presentation.CardImageHeight
 import com.bistrio.app.core.presentation.ProductImage
 import com.bistrio.ds.theme.BistrioTheme
 import org.jetbrains.compose.resources.stringResource
@@ -111,14 +115,16 @@ fun ProductListScreen(
                 }
             )
         },
-        snackbarHost = { SnackbarHost(snackbar) }
+        snackbarHost = { SnackbarHost(snackbar) },
+        floatingActionButton = {
+            val addLabel = stringResource(Res.string.products_add)
+            FloatingActionButton(
+                onClick = { viewModel.onEvent(ProductListEvent.OnAddClick) },
+                modifier = Modifier.semantics { contentDescription = addLabel }
+            ) { Text("+", style = MaterialTheme.typography.headlineMedium) }
+        }
     ) { padding ->
         Column(Modifier.padding(padding)) {
-            PrimaryButton(
-                text = stringResource(Res.string.products_add),
-                onClick = { viewModel.onEvent(ProductListEvent.OnAddClick) },
-                modifier = Modifier.padding(BistrioTheme.spacing.large)
-            )
             ViewStateContent(
                 state = state.products,
                 onRetry = { viewModel.onEvent(ProductListEvent.OnRetry) },
@@ -131,7 +137,7 @@ fun ProductListScreen(
                     )
                 }
             ) { products ->
-                ProductGrid(products, state.categoryNames, now, viewModel::onEvent, promotionViewModel::onEvent)
+                ProductList(products, state.categoryNames, now, viewModel::onEvent, promotionViewModel::onEvent)
             }
         }
     }
@@ -141,28 +147,23 @@ fun ProductListScreen(
 }
 
 @Composable
-private fun ProductGrid(
+private fun ProductList(
     products: List<Product>,
     categoryNames: Map<String, String>,
     now: Long,
     onEvent: (ProductListEvent) -> Unit,
     onPromotionEvent: (PromotionEvent) -> Unit
 ) {
-    val spacing = BistrioTheme.spacing
-    LazyVerticalGrid(
-        columns = CardGridCells,
-        contentPadding = PaddingValues(spacing.large),
-        verticalArrangement = Arrangement.spacedBy(spacing.medium),
-        horizontalArrangement = Arrangement.spacedBy(spacing.medium)
-    ) {
+    LazyColumn(contentPadding = PaddingValues(bottom = FabClearance)) {
         items(products, key = { it.id }) { product ->
-            ProductCard(product, categoryNames[product.categoryId], now, onEvent, onPromotionEvent)
+            ProductRow(product, categoryNames[product.categoryId], now, onEvent, onPromotionEvent)
+            HorizontalDivider()
         }
     }
 }
 
 @Composable
-private fun ProductCard(
+private fun ProductRow(
     product: Product,
     categoryName: String?,
     now: Long,
@@ -170,46 +171,49 @@ private fun ProductCard(
     onPromotionEvent: (PromotionEvent) -> Unit
 ) {
     val online = LocalIsOnline.current
-    BistrioCard(Modifier.fillMaxWidth()) {
-        ProductImage(product.thumbnailUrl, product.name, Modifier.fillMaxWidth().height(CardImageHeight))
-        Text(product.name, style = MaterialTheme.typography.titleMedium)
-        ProductPrice(product, now)
-        PromotionLabel(product.promotion, now)
-        if (categoryName != null) {
-            Text(
-                categoryName,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
-            )
-        }
-        if (product.description.isNotBlank()) {
-            Text(
-                product.description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = DESCRIPTION_MAX_LINES
-            )
-        }
-        if (!product.active) {
-            Text(
-                stringResource(Res.string.products_inactive_label),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.error
-            )
-        }
-        TextButton(onClick = { onPromotionEvent(PromotionEvent.OnOpen(product)) }) {
-            Text(stringResource(Res.string.promotion_button))
-        }
-        TextButton(onClick = { onEvent(ProductListEvent.OnEditClick(product)) }) {
-            Text(stringResource(Res.string.products_edit))
-        }
-        if (product.active) {
-            TextButton(onClick = { onEvent(ProductListEvent.OnDeactivateClick(product)) }, enabled = online) {
-                Text(stringResource(Res.string.products_deactivate))
+    val spacing = BistrioTheme.spacing
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = spacing.large, vertical = spacing.medium),
+        verticalArrangement = Arrangement.spacedBy(spacing.small)
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(spacing.medium),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            ProductImage(product.thumbnailUrl, null, Modifier.size(RowImageSize))
+            Column(Modifier.weight(1f)) {
+                Text(product.name, style = MaterialTheme.typography.titleMedium)
+                val price = product.currentPrice(now).format()
+                Text(
+                    if (categoryName != null) "$price · $categoryName" else price,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                PromotionLabel(product.promotion, now)
+                if (!product.active) {
+                    Text(
+                        stringResource(Res.string.products_inactive_label),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
             }
-        } else {
-            TextButton(onClick = { onEvent(ProductListEvent.OnReactivateClick(product)) }, enabled = online) {
-                Text(stringResource(Res.string.products_reactivate))
+            TextButton(onClick = { onEvent(ProductListEvent.OnEditClick(product)) }) {
+                Text(stringResource(Res.string.products_edit))
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(spacing.small)) {
+            TextButton(onClick = { onPromotionEvent(PromotionEvent.OnOpen(product)) }) {
+                Text(stringResource(Res.string.promotion_button))
+            }
+            if (product.active) {
+                TextButton(onClick = { onEvent(ProductListEvent.OnDeactivateClick(product)) }, enabled = online) {
+                    Text(stringResource(Res.string.products_deactivate))
+                }
+            } else {
+                TextButton(onClick = { onEvent(ProductListEvent.OnReactivateClick(product)) }, enabled = online) {
+                    Text(stringResource(Res.string.products_reactivate))
+                }
             }
         }
     }
@@ -249,4 +253,5 @@ private fun DeactivateDialog(onEvent: (ProductListEvent) -> Unit) {
     )
 }
 
-private const val DESCRIPTION_MAX_LINES = 3
+private val RowImageSize = 56.dp
+private val FabClearance = 88.dp

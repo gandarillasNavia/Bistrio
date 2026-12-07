@@ -1,22 +1,27 @@
 package com.bistrio.app.order.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -113,22 +118,39 @@ private fun StaffOrdersGrid(
 ) {
     val spacing = BistrioTheme.spacing
     val byStatus = orders.groupBy { it.status }
-    LazyVerticalGrid(
-        columns = CardGridCells,
-        modifier = modifier,
-        contentPadding = PaddingValues(spacing.large),
-        verticalArrangement = Arrangement.spacedBy(spacing.medium),
-        horizontalArrangement = Arrangement.spacedBy(spacing.medium)
-    ) {
-        STAFF_BOARD_STATUSES.forEach { status ->
-            val group = byStatus[status].orEmpty()
-            if (group.isNotEmpty()) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    Text(
-                        stringResource(Res.string.staff_orders_section, status.label(), group.size),
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                }
+    var selected by rememberSaveable { mutableIntStateOf(0) }
+    val status = STAFF_BOARD_STATUSES[selected]
+    val group = byStatus[status].orEmpty()
+    Column(modifier) {
+        TabRow(selectedTabIndex = selected) {
+            STAFF_BOARD_STATUSES.forEachIndexed { index, tabStatus ->
+                Tab(
+                    selected = index == selected,
+                    onClick = { selected = index },
+                    text = {
+                        Text(
+                            stringResource(
+                                Res.string.staff_orders_section,
+                                tabStatus.label(),
+                                byStatus[tabStatus].orEmpty().size
+                            )
+                        )
+                    }
+                )
+            }
+        }
+        if (group.isEmpty()) {
+            EmptyView(
+                title = stringResource(Res.string.staff_orders_empty_title),
+                message = stringResource(Res.string.staff_orders_empty_message)
+            )
+        } else {
+            LazyVerticalGrid(
+                columns = CardGridCells,
+                contentPadding = PaddingValues(spacing.large),
+                verticalArrangement = Arrangement.spacedBy(spacing.medium),
+                horizontalArrangement = Arrangement.spacedBy(spacing.medium)
+            ) {
                 items(group, key = { it.id }) { order ->
                     StaffOrderCard(order, order.id in updatingIds, onEvent)
                 }

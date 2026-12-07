@@ -142,20 +142,6 @@ private fun ProductForm(state: ProductFormState, onEvent: (ProductFormEvent) -> 
         )
         Spacer(Modifier.height(gap))
         BistrioTextField(
-            value = state.description,
-            onValueChange = { onEvent(ProductFormEvent.OnDescriptionChange(it)) },
-            label = stringResource(Res.string.product_form_description),
-            isError = ProductError.DESCRIPTION_TOO_LONG in state.errors,
-            supportingText = if (ProductError.DESCRIPTION_TOO_LONG in state.errors) {
-                stringResource(Res.string.product_form_error_description_long)
-            } else {
-                null
-            },
-            singleLine = false,
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(Modifier.height(gap))
-        BistrioTextField(
             value = state.priceText,
             onValueChange = { onEvent(ProductFormEvent.OnPriceChange(it)) },
             label = stringResource(Res.string.product_form_price),
@@ -166,6 +152,20 @@ private fun ProductForm(state: ProductFormState, onEvent: (ProductFormEvent) -> 
                 null
             },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(gap))
+        BistrioTextField(
+            value = state.description,
+            onValueChange = { onEvent(ProductFormEvent.OnDescriptionChange(it)) },
+            label = stringResource(Res.string.product_form_description),
+            isError = ProductError.DESCRIPTION_TOO_LONG in state.errors,
+            supportingText = if (ProductError.DESCRIPTION_TOO_LONG in state.errors) {
+                stringResource(Res.string.product_form_error_description_long)
+            } else {
+                null
+            },
+            singleLine = false,
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(gap))
