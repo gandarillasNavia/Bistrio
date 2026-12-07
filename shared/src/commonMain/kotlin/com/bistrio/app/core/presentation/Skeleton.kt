@@ -11,12 +11,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,7 +24,6 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.contentDescription
@@ -46,7 +42,6 @@ private const val LAST_LINE_WIDTH = 0.45f
 private const val FIRST_LINE_WIDTH = 0.65f
 private val StillAlpha = mutableStateOf(0.6f)
 
-/** One shared pulse for every block of a skeleton, so that the whole placeholder breathes together. */
 private val LocalSkeletonAlpha = compositionLocalOf<State<Float>> { StillAlpha }
 
 @Composable
@@ -61,7 +56,6 @@ private fun SkeletonPulse(content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalSkeletonAlpha provides alpha, content = content)
 }
 
-/** A grey block with the shape of the content that is still loading. */
 @Composable
 fun SkeletonBlock(modifier: Modifier = Modifier, shape: RoundedCornerShape = RoundedCornerShape(8.dp)) {
     val alpha by LocalSkeletonAlpha.current
@@ -86,22 +80,6 @@ private fun SkeletonCard(lines: Int) {
     }
 }
 
-/** The pills of the category row, while the menu loads. */
-@Composable
-fun ChipsSkeleton(count: Int = 4) {
-    val spacing = BistrioTheme.spacing
-    Row(
-        modifier = Modifier.padding(horizontal = spacing.large, vertical = spacing.medium),
-        horizontalArrangement = Arrangement.spacedBy(spacing.medium)
-    ) {
-        repeat(count) { SkeletonBlock(Modifier.width(88.dp).height(32.dp), RoundedCornerShape(16.dp)) }
-    }
-}
-
-/**
- * Cards with grey lines that keep the place of a list while it loads. It does not scroll and it is read by the
- * screen reader as "loading", like the spinner it replaces.
- */
 @Composable
 fun CardsSkeleton(
     modifier: Modifier = Modifier,

@@ -3,6 +3,7 @@ package com.bistrio.app.menu.presentation.screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -15,17 +16,20 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.bistrio.app.core.presentation.CardGridCells
 import com.bistrio.app.core.presentation.LocalIsOnline
 import com.bistrio.app.core.presentation.UiError
 import com.bistrio.app.core.presentation.ViewStateContent
 import com.bistrio.app.menu.domain.model.Category
 import com.bistrio.app.menu.domain.model.CategoryError
+import com.bistrio.app.menu.presentation.icons.CategoryIcon
 import com.bistrio.app.menu.presentation.viewmodel.CategoryDialogState
 import com.bistrio.app.menu.presentation.viewmodel.CategoryListEffect
 import com.bistrio.app.menu.presentation.viewmodel.CategoryListEvent
@@ -65,6 +69,8 @@ import com.bistrio.ds.theme.BistrioTheme
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+
+private val CardIconSize = 32.dp
 
 @Composable
 fun CategoryListScreen(
@@ -149,7 +155,13 @@ private fun CategoryCard(
 ) {
     val online = LocalIsOnline.current
     BistrioCard(Modifier.fillMaxWidth()) {
-        Text(category.name, style = MaterialTheme.typography.titleMedium)
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(BistrioTheme.spacing.medium),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            CategoryIcon(category.iconKey, size = CardIconSize)
+            Text(category.name, style = MaterialTheme.typography.titleMedium)
+        }
         TextButton(onClick = { onEvent(CategoryListEvent.OnMoveUp(category)) }, enabled = online && canMoveUp) {
             Text(stringResource(Res.string.categories_move_up))
         }
@@ -174,14 +186,20 @@ private fun CategoryDialog(dialog: CategoryDialogState, onEvent: (CategoryListEv
             Text(stringResource(title))
         },
         text = {
-            BistrioTextField(
-                value = dialog.name,
-                onValueChange = { onEvent(CategoryListEvent.OnDialogNameChange(it)) },
-                label = stringResource(Res.string.categories_dialog_name),
-                isError = dialog.error != null,
-                supportingText = dialog.error?.let { nameErrorText(it) },
-                modifier = Modifier.fillMaxWidth()
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(BistrioTheme.spacing.medium)) {
+                BistrioTextField(
+                    value = dialog.name,
+                    onValueChange = { onEvent(CategoryListEvent.OnDialogNameChange(it)) },
+                    label = stringResource(Res.string.categories_dialog_name),
+                    isError = dialog.error != null,
+                    supportingText = dialog.error?.let { nameErrorText(it) },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                CategoryIconPicker(
+                    selected = dialog.iconKey,
+                    onSelect = { onEvent(CategoryListEvent.OnDialogIconChange(it)) }
+                )
+            }
         },
         confirmButton = {
             TextButton(

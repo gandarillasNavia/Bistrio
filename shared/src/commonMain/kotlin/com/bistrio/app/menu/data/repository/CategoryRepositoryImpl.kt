@@ -42,6 +42,7 @@ class CategoryRepositoryImpl(
             CategoryDto(
                 name = draft.name,
                 sortOrder = draft.sortOrder,
+                iconKey = draft.iconKey,
                 createdAt = audit.createdAt,
                 createdBy = audit.createdBy,
                 lastModifiedAt = audit.lastModifiedAt,
@@ -57,6 +58,7 @@ class CategoryRepositoryImpl(
             id,
             current.copy(
                 name = draft.name,
+                iconKey = draft.iconKey,
                 lastModifiedAt = audit.lastModifiedAt,
                 lastModifiedBy = audit.lastModifiedBy
             )
