@@ -32,13 +32,10 @@ import com.bistrio.app.home.presentation.viewmodel.HomeEffect
 import com.bistrio.app.home.presentation.viewmodel.HomeEvent
 import com.bistrio.app.home.presentation.viewmodel.HomeViewModel
 import com.bistrio.app.menu.domain.model.Product
-import com.bistrio.app.menu.domain.model.isSoldOut
 import com.bistrio.app.menu.domain.model.runningPromotion
 import com.bistrio.app.menu.presentation.viewmodel.MenuEvent
 import com.bistrio.app.menu.presentation.viewmodel.MenuViewModel
-import com.bistrio.app.order.domain.model.maxOrderQuantity
 import com.bistrio.app.order.presentation.screen.CartBar
-import com.bistrio.app.order.presentation.screen.QuantityStepper
 import com.bistrio.app.order.presentation.viewmodel.CartViewModel
 import com.bistrio.app.resources.Res
 import com.bistrio.app.resources.guest_sign_in
@@ -50,12 +47,10 @@ import com.bistrio.app.resources.menu_promotions_title
 import com.bistrio.app.resources.menu_sold_out
 import com.bistrio.app.resources.menu_my_orders
 import com.bistrio.app.resources.menu_title
-import com.bistrio.app.resources.order_add
 import com.bistrio.app.core.presentation.CardsSkeleton
 import com.bistrio.ds.components.BistrioCard
 import com.bistrio.ds.components.BistrioTopBar
 import com.bistrio.ds.components.EmptyView
-import com.bistrio.ds.components.PrimaryButton
 import com.bistrio.app.core.presentation.CardImageHeight
 import com.bistrio.app.core.presentation.ProductImage
 import com.bistrio.ds.theme.BistrioTheme
@@ -199,43 +194,7 @@ private fun PromotionCard(product: Product, now: Long, onClick: () -> Unit) {
 }
 
 @Composable
-internal fun MenuProductCard(
-    product: Product,
-    now: Long,
-    quantity: Int,
-    onAdd: () -> Unit,
-    onIncrement: () -> Unit,
-    onDecrement: () -> Unit
-) {
-    val spacing = BistrioTheme.spacing
-    BistrioCard(Modifier.fillMaxWidth()) {
-        ProductImage(product.thumbnailUrl, product.name, Modifier.fillMaxWidth().height(CardImageHeight))
-        Text(product.name, style = MaterialTheme.typography.titleMedium)
-        if (product.description.isNotBlank()) {
-            Text(product.description, style = MaterialTheme.typography.bodyMedium)
-        }
-        ProductPrice(product, now, Modifier.padding(top = spacing.small))
-        when {
-            product.isSoldOut -> SoldOutLabel(Modifier.padding(top = spacing.small))
-            quantity == 0 -> PrimaryButton(
-                text = stringResource(Res.string.order_add),
-                onClick = onAdd,
-                modifier = Modifier.padding(top = spacing.small)
-            )
-            else -> QuantityStepper(
-                productName = product.name,
-                quantity = quantity,
-                canIncrease = quantity < product.maxOrderQuantity,
-                onDecrement = onDecrement,
-                onIncrement = onIncrement,
-                modifier = Modifier.padding(top = spacing.small)
-            )
-        }
-    }
-}
-
-@Composable
-private fun SoldOutLabel(modifier: Modifier = Modifier) {
+internal fun SoldOutLabel(modifier: Modifier = Modifier) {
     val colors = BistrioTheme.statusColors.voided
     val spacing = BistrioTheme.spacing
     Surface(
