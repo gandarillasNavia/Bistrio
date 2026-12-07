@@ -36,6 +36,7 @@ import com.bistrio.app.order.presentation.viewmodel.CartEffect
 import com.bistrio.app.order.presentation.viewmodel.CartEvent
 import com.bistrio.app.order.presentation.viewmodel.CartViewModel
 import com.bistrio.app.resources.Res
+import com.bistrio.app.resources.cart_add_more
 import com.bistrio.app.resources.cart_confirm
 import com.bistrio.app.resources.cart_empty_message
 import com.bistrio.app.resources.cart_empty_title
@@ -57,7 +58,7 @@ import com.bistrio.ds.theme.BistrioTheme
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun CartScreen(onBack: () -> Unit, onOrderPlaced: (String) -> Unit, viewModel: CartViewModel) {
+fun CartScreen(onBack: () -> Unit, onAddMore: () -> Unit, onOrderPlaced: (String) -> Unit, viewModel: CartViewModel) {
     val state by viewModel.state.collectAsState()
     val cart = state.cart
     val now = rememberNow()
@@ -108,6 +109,9 @@ fun CartScreen(onBack: () -> Unit, onOrderPlaced: (String) -> Unit, viewModel: C
             ) {
                 items(cart.lines, key = { it.product.id }) { line ->
                     CartLineCard(line, now, viewModel::onEvent)
+                }
+                item(key = "add-more") {
+                    TextButton(onClick = onAddMore) { Text(stringResource(Res.string.cart_add_more)) }
                 }
                 item(key = "note") {
                     BistrioTextField(

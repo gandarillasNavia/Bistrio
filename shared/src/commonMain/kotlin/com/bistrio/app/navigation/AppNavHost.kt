@@ -22,8 +22,10 @@ import com.bistrio.app.menu.presentation.screen.AvailabilityScreen
 import com.bistrio.app.menu.presentation.screen.CategoryListScreen
 import com.bistrio.app.menu.presentation.screen.CustomerCategoryScreen
 import com.bistrio.app.menu.presentation.screen.CustomerMenuScreen
+import com.bistrio.app.menu.presentation.screen.CustomerProductScreen
 import com.bistrio.app.menu.presentation.screen.GuestCategoryScreen
 import com.bistrio.app.menu.presentation.screen.GuestMenuScreen
+import com.bistrio.app.menu.presentation.screen.GuestProductScreen
 import com.bistrio.app.menu.presentation.screen.ProductFormScreen
 import com.bistrio.app.menu.presentation.screen.ProductListScreen
 import com.bistrio.app.order.presentation.screen.CartScreen
@@ -85,11 +87,29 @@ fun AppNavHost() {
                 GuestCategoryScreen(
                     categoryId = route.categoryId,
                     onBack = { nav.popBackStack() },
-                    onSignIn = { nav.popBackStack(NavRoute.Login, inclusive = false) }
+                    onOpenProduct = { nav.navigate(NavRoute.ProductDetail(it, guest = true)) }
                 )
             } else {
                 CustomerCategoryScreen(
                     categoryId = route.categoryId,
+                    onBack = { nav.popBackStack() },
+                    onOpenCart = { nav.navigate(NavRoute.Cart) },
+                    onOpenProduct = { nav.navigate(NavRoute.ProductDetail(it)) },
+                    cartViewModel = cartViewModel
+                )
+            }
+        }
+        composable<NavRoute.ProductDetail> { entry ->
+            val route = entry.toRoute<NavRoute.ProductDetail>()
+            if (route.guest) {
+                GuestProductScreen(
+                    productId = route.productId,
+                    onBack = { nav.popBackStack() },
+                    onSignIn = { nav.popBackStack(NavRoute.Login, inclusive = false) }
+                )
+            } else {
+                CustomerProductScreen(
+                    productId = route.productId,
                     onBack = { nav.popBackStack() },
                     onOpenCart = { nav.navigate(NavRoute.Cart) },
                     cartViewModel = cartViewModel
@@ -99,6 +119,7 @@ fun AppNavHost() {
         composable<NavRoute.Cart> {
             CartScreen(
                 onBack = { nav.popBackStack() },
+                onAddMore = { nav.popBackStack() },
                 onOrderPlaced = { orderId ->
                     nav.navigate(NavRoute.Payment(orderId)) { popUpTo<NavRoute.Cart> { inclusive = true } }
                 },
@@ -187,7 +208,7 @@ private fun OpenOrderFromNotice(nav: NavHostController) {
         val id = orderId ?: return@LaunchedEffect
         val destination = current?.destination ?: return@LaunchedEffect
         when {
-            destination.hasRoute<NavRoute.CustomerHome>() || current.isCustomerCategory() -> {
+            destination.hasRoute<NavRoute.CustomerHome>() || current.isCustomerBrowsing() -> {
                 link.consume()
                 nav.navigate(NavRoute.OrderTracking(id))
             }
@@ -196,5 +217,11 @@ private fun OpenOrderFromNotice(nav: NavHostController) {
     }
 }
 
-private fun NavBackStackEntry?.isCustomerCategory(): Boolean =
-    this?.destination?.hasRoute<NavRoute.MenuCategory>() == true && !toRoute<NavRoute.MenuCategory>().guest
+private fun NavBackStackEntry?.isCustomerBrowsing(): Boolean {
+    val destination = this?.destination ?: return false
+    return when {
+        destination.hasRoute<NavRoute.MenuCategory>() -> !toRoute<NavRoute.MenuCategory>().guest
+        destination.hasRoute<NavRoute.ProductDetail>() -> !toRoute<NavRoute.ProductDetail>().guest
+        else -> false
+    }
+}

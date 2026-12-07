@@ -20,5 +20,6 @@ sealed class NavRoute {
     @Serializable data class OrderTracking(val orderId: String) : NavRoute()
     @Serializable data class Payment(val orderId: String) : NavRoute()
     @Serializable data class MenuCategory(val categoryId: String, val guest: Boolean = false) : NavRoute()
+    @Serializable data class ProductDetail(val productId: String, val guest: Boolean = false) : NavRoute()
     @Serializable data class ProductForm(val productId: String? = null) : NavRoute()
 }
