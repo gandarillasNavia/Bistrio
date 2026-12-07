@@ -19,7 +19,6 @@ object BoliviaDate {
 
     fun format(millis: Long): String = formatDays((millis - OFFSET_MILLIS).floorDiv(MILLIS_PER_DAY))
 
-    /** The date picker works with the chosen day at 00:00 UTC; these two convert from and to that convention. */
     fun fromPickerMillis(utcMillis: Long): String = formatDays(utcMillis.floorDiv(MILLIS_PER_DAY))
 
     fun toPickerMillis(text: String): Long? = parseDays(text)?.times(MILLIS_PER_DAY)

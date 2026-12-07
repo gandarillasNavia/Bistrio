@@ -4,6 +4,7 @@ import com.bistrio.app.core.domain.valueobject.Money
 import com.bistrio.app.order.domain.model.Order
 import com.bistrio.app.order.domain.model.OrderDraft
 import com.bistrio.app.order.domain.model.OrderStatus
+import com.bistrio.app.order.domain.model.STAFF_BOARD_STATUSES
 import com.bistrio.app.order.domain.repository.OrderRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,7 +26,11 @@ class FakeOrderRepository : OrderRepository {
 
     override fun observeMyOrders(): Flow<List<Order>> = orders
 
-    override fun observeActiveOrders(): Flow<List<Order>> = orders
+    override fun observeActiveOrders(): Flow<List<Order>> =
+        orders.map { list -> list.filter { it.status in STAFF_BOARD_STATUSES } }
+
+    override fun observeOrdersSince(since: Long): Flow<List<Order>> =
+        orders.map { list -> list.filter { it.createdAt >= since } }
 
     var advanced: Triple<String, OrderStatus, OrderStatus>? = null
     var advanceResult: Result<Unit> = Result.success(Unit)

@@ -4,7 +4,7 @@
  Project: Bistrio
  Locale: es-BO, Spanish (Bolivia)
  Exported by: Mateoganav
- Exported at: Sun, 06 Dec 2026 22:50:38 -0400
+ Exported at: Sun, 06 Dec 2026 23:08:41 -0400
 -->
 <resources>
     <string name="app_name">Bistrio</string>
@@ -229,4 +229,15 @@
     <string name="menu_product_information">Información</string>
     <string name="order_add_to_order">Agregar al pedido</string>
     <string name="cart_add_more">Agregar más +</string>
+    <string name="dashboard_greeting_morning">Buenos días</string>
+    <string name="dashboard_greeting_afternoon">Buenas tardes</string>
+    <string name="dashboard_greeting_evening">Buenas noches</string>
+    <string name="dashboard_summary_title">Resumen de hoy</string>
+    <string name="dashboard_orders">Pedidos</string>
+    <string name="dashboard_earnings">Ventas</string>
+    <string name="dashboard_pending">Pendientes</string>
+    <string name="dashboard_shortcuts_title">Accesos directos</string>
+    <string name="dashboard_nav_home">Inicio</string>
+    <string name="dashboard_nav_products">Productos</string>
+    <string name="dashboard_nav_orders">Pedidos</string>
 </resources>
