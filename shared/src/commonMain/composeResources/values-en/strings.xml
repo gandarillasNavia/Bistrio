@@ -4,7 +4,7 @@
  Project: Bistrio
  Locale: en-US, English (USA)
  Exported by: Mateoganav
- Exported at: Sun, 06 Dec 2026 10:56:28 -0400
+ Exported at: Sun, 06 Dec 2026 22:30:41 -0400
 -->
 <resources>
     <string name="app_name">Bistrio</string>
@@ -215,4 +215,14 @@
     <string name="staff_orders_action_ready">Mark as ready</string>
     <string name="staff_orders_action_deliver">Mark as delivered</string>
     <string name="staff_orders_stale">The order already changed state. The list was updated.</string>
+    <string name="categories_dialog_icon">Icon</string>
+    <string name="category_icon_latte">Latte</string>
+    <string name="category_icon_coffee">Coffee</string>
+    <string name="category_icon_pastry">Pastry</string>
+    <string name="category_icon_tea">Tea</string>
+    <string name="category_icon_frappe">Frappe</string>
+    <string name="category_icon_smoothies">Smoothies</string>
+    <string name="category_icon_confectionery">Confectionery</string>
+    <string name="category_icon_other">Other</string>
+    <string name="menu_categories_title">Categories</string>
 </resources>

@@ -3,21 +3,15 @@ package com.bistrio.app.menu.presentation.screen
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -26,42 +20,27 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.bistrio.app.core.domain.time.BoliviaDate
-import com.bistrio.app.core.presentation.CardGridCells
 import com.bistrio.app.core.presentation.ViewStateContent
-import com.bistrio.app.core.presentation.rememberNow
 import com.bistrio.app.home.presentation.viewmodel.HomeEffect
 import com.bistrio.app.home.presentation.viewmodel.HomeEvent
 import com.bistrio.app.home.presentation.viewmodel.HomeViewModel
-import com.bistrio.app.menu.domain.model.MenuSection
 import com.bistrio.app.menu.domain.model.Product
 import com.bistrio.app.menu.domain.model.isSoldOut
 import com.bistrio.app.menu.domain.model.runningPromotion
-import com.bistrio.app.menu.domain.model.runningPromotions
 import com.bistrio.app.menu.presentation.viewmodel.MenuEvent
 import com.bistrio.app.menu.presentation.viewmodel.MenuViewModel
-import com.bistrio.app.order.domain.model.Cart
 import com.bistrio.app.order.domain.model.maxOrderQuantity
 import com.bistrio.app.order.presentation.screen.CartBar
 import com.bistrio.app.order.presentation.screen.QuantityStepper
-import com.bistrio.app.order.presentation.viewmodel.CartEvent
 import com.bistrio.app.order.presentation.viewmodel.CartViewModel
 import com.bistrio.app.resources.Res
-import com.bistrio.app.resources.guest_login_required_cancel
-import com.bistrio.app.resources.guest_login_required_confirm
-import com.bistrio.app.resources.guest_login_required_message
-import com.bistrio.app.resources.guest_login_required_title
 import com.bistrio.app.resources.guest_sign_in
 import com.bistrio.app.resources.home_sign_out
 import com.bistrio.app.resources.menu_empty_message
@@ -71,10 +50,8 @@ import com.bistrio.app.resources.menu_promotions_title
 import com.bistrio.app.resources.menu_sold_out
 import com.bistrio.app.resources.menu_my_orders
 import com.bistrio.app.resources.menu_title
-import com.bistrio.app.resources.menu_uncategorized
 import com.bistrio.app.resources.order_add
 import com.bistrio.app.core.presentation.CardsSkeleton
-import com.bistrio.app.core.presentation.ChipsSkeleton
 import com.bistrio.ds.components.BistrioCard
 import com.bistrio.ds.components.BistrioTopBar
 import com.bistrio.ds.components.EmptyView
@@ -82,25 +59,18 @@ import com.bistrio.ds.components.PrimaryButton
 import com.bistrio.app.core.presentation.CardImageHeight
 import com.bistrio.app.core.presentation.ProductImage
 import com.bistrio.ds.theme.BistrioTheme
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 private val PromotionCardWidth = 260.dp
 
-private class TopBarAction(val text: String, val onClick: () -> Unit)
-
-private class OrderActions(
-    val cart: Cart,
-    val onAdd: (Product) -> Unit,
-    val onIncrement: (String) -> Unit,
-    val onDecrement: (String) -> Unit
-)
+internal class TopBarAction(val text: String, val onClick: () -> Unit)
 
 @Composable
 fun CustomerMenuScreen(
     onSignedOut: () -> Unit,
     onOpenCart: () -> Unit,
+    onOpenCategory: (String) -> Unit,
     onOpenOrders: () -> Unit,
     cartViewModel: CartViewModel,
     homeViewModel: HomeViewModel = koinViewModel()
@@ -113,50 +83,28 @@ fun CustomerMenuScreen(
             }
         }
     }
-    val order = OrderActions(
-        cart = cartState.cart,
-        onAdd = { cartViewModel.onEvent(CartEvent.OnAdd(it)) },
-        onIncrement = { cartViewModel.onEvent(CartEvent.OnIncrement(it)) },
-        onDecrement = { cartViewModel.onEvent(CartEvent.OnDecrement(it)) }
-    )
     MenuScreen(
         actions = listOf(
             TopBarAction(stringResource(Res.string.menu_my_orders), onOpenOrders),
             TopBarAction(stringResource(Res.string.home_sign_out)) { homeViewModel.onEvent(HomeEvent.OnSignOut) }
         ),
-        order = order,
-        bottomBar = { if (!order.cart.isEmpty) CartBar(order.cart, onOpenCart) }
+        onOpenCategory = onOpenCategory,
+        bottomBar = { if (!cartState.cart.isEmpty) CartBar(cartState.cart, onOpenCart) }
     )
 }
 
 @Composable
-fun GuestMenuScreen(onSignIn: () -> Unit) {
-    var showSignInRequired by rememberSaveable { mutableStateOf(false) }
+fun GuestMenuScreen(onSignIn: () -> Unit, onOpenCategory: (String) -> Unit) {
     MenuScreen(
         actions = listOf(TopBarAction(stringResource(Res.string.guest_sign_in), onSignIn)),
-        order = OrderActions(Cart(), onAdd = { showSignInRequired = true }, onIncrement = {}, onDecrement = {})
+        onOpenCategory = onOpenCategory
     )
-    if (showSignInRequired) {
-        AlertDialog(
-            onDismissRequest = { showSignInRequired = false },
-            title = { Text(stringResource(Res.string.guest_login_required_title)) },
-            text = { Text(stringResource(Res.string.guest_login_required_message)) },
-            confirmButton = {
-                TextButton(onClick = onSignIn) { Text(stringResource(Res.string.guest_login_required_confirm)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showSignInRequired = false }) {
-                    Text(stringResource(Res.string.guest_login_required_cancel))
-                }
-            }
-        )
-    }
 }
 
 @Composable
 private fun MenuScreen(
     actions: List<TopBarAction>,
-    order: OrderActions,
+    onOpenCategory: (String) -> Unit,
     bottomBar: @Composable () -> Unit = {},
     viewModel: MenuViewModel = koinViewModel()
 ) {
@@ -183,7 +131,7 @@ private fun MenuScreen(
             ViewStateContent(
                 state = state.sections,
                 onRetry = { viewModel.onEvent(MenuEvent.OnRetry) },
-                loading = { CardsSkeleton(header = { ChipsSkeleton() }) },
+                loading = { CardsSkeleton(count = 6, lines = 2) },
                 isEmpty = { it.isEmpty() },
                 empty = {
                     EmptyView(
@@ -191,88 +139,18 @@ private fun MenuScreen(
                         message = stringResource(Res.string.menu_empty_message)
                     )
                 }
-            ) { sections -> MenuContent(sections, order) }
+            ) { sections -> MenuHome(sections, onOpenCategory) }
         }
     }
 }
 
 @Composable
-private fun MenuContent(sections: List<MenuSection>, order: OrderActions) {
-    val now = rememberNow()
-    val promotions = remember(sections, now) { sections.runningPromotions(now) }
-    val layout = remember(sections, promotions) { menuLayout(sections, promotions) }
-    val gridState = rememberLazyGridState()
-    val scope = rememberCoroutineScope()
-    val selected by remember(layout) {
-        derivedStateOf { layout.headerIndexes.indexOfLast { it <= gridState.firstVisibleItemIndex } }
-    }
-    val uncategorized = stringResource(Res.string.menu_uncategorized)
-    val scrollTo: (Int) -> Unit = { index -> scope.launch { gridState.animateScrollToItem(index) } }
-    val spacing = BistrioTheme.spacing
-
-    Column {
-        CategoryChips(
-            names = sections.map { it.category?.name ?: uncategorized },
-            selected = selected,
-            onSelect = { scrollTo(layout.headerIndexes[it]) }
-        )
-        LazyVerticalGrid(
-            columns = CardGridCells,
-            state = gridState,
-            contentPadding = PaddingValues(spacing.large),
-            verticalArrangement = Arrangement.spacedBy(spacing.medium),
-            horizontalArrangement = Arrangement.spacedBy(spacing.medium)
-        ) {
-            items(
-                items = layout.rows,
-                key = { it.key },
-                span = { row -> if (row is MenuRow.Item) GridItemSpan(1) else GridItemSpan(maxLineSpan) }
-            ) { row ->
-                when (row) {
-                    is MenuRow.Promotions -> PromotionCarousel(
-                        products = row.products,
-                        now = now,
-                        onClick = { product -> layout.sectionStartByProduct[product.id]?.let(scrollTo) }
-                    )
-                    is MenuRow.Header -> SectionTitle(row.category?.name ?: uncategorized)
-                    is MenuRow.Item -> MenuProductCard(
-                        product = row.product,
-                        now = now,
-                        quantity = order.cart.quantityOf(row.product.id),
-                        onAdd = { order.onAdd(row.product) },
-                        onIncrement = { order.onIncrement(row.product.id) },
-                        onDecrement = { order.onDecrement(row.product.id) }
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CategoryChips(names: List<String>, selected: Int, onSelect: (Int) -> Unit) {
-    val spacing = BistrioTheme.spacing
-    LazyRow(
-        contentPadding = PaddingValues(horizontal = spacing.large, vertical = spacing.medium),
-        horizontalArrangement = Arrangement.spacedBy(spacing.medium)
-    ) {
-        items(names.size) { index ->
-            FilterChip(
-                selected = index == selected,
-                onClick = { onSelect(index) },
-                label = { Text(names[index]) }
-            )
-        }
-    }
-}
-
-@Composable
-private fun SectionTitle(text: String) {
+internal fun SectionTitle(text: String) {
     Text(text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
 }
 
 @Composable
-private fun PromotionCarousel(products: List<Product>, now: Long, onClick: (Product) -> Unit) {
+internal fun PromotionCarousel(products: List<Product>, now: Long, onClick: (Product) -> Unit) {
     val spacing = BistrioTheme.spacing
     val listState = rememberLazyListState()
     Column(verticalArrangement = Arrangement.spacedBy(spacing.medium)) {
@@ -321,7 +199,7 @@ private fun PromotionCard(product: Product, now: Long, onClick: () -> Unit) {
 }
 
 @Composable
-private fun MenuProductCard(
+internal fun MenuProductCard(
     product: Product,
     now: Long,
     quantity: Int,

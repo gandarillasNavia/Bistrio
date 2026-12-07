@@ -4,7 +4,7 @@
  Project: Bistrio
  Locale: es-BO, Spanish (Bolivia)
  Exported by: Mateoganav
- Exported at: Sun, 06 Dec 2026 10:56:27 -0400
+ Exported at: Sun, 06 Dec 2026 22:30:41 -0400
 -->
 <resources>
     <string name="app_name">Bistrio</string>
@@ -215,4 +215,14 @@
     <string name="staff_orders_action_ready">Marcar como listo</string>
     <string name="staff_orders_action_deliver">Marcar como entregado</string>
     <string name="staff_orders_stale">El pedido ya cambió de estado. La lista se actualizó.</string>
+    <string name="categories_dialog_icon">Ícono</string>
+    <string name="category_icon_latte">Latte</string>
+    <string name="category_icon_coffee">Café</string>
+    <string name="category_icon_pastry">Pastelería</string>
+    <string name="category_icon_tea">Té</string>
+    <string name="category_icon_frappe">Frappé</string>
+    <string name="category_icon_smoothies">Batidos</string>
+    <string name="category_icon_confectionery">Confitería</string>
+    <string name="category_icon_other">Otro</string>
+    <string name="menu_categories_title">Categorías</string>
 </resources>

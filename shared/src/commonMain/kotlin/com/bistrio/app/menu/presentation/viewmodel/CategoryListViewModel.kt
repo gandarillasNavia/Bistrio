@@ -44,9 +44,15 @@ class CategoryListViewModel(
             CategoryListEvent.OnRetry -> observe()
             CategoryListEvent.OnAddClick -> _state.update { it.copy(dialog = CategoryDialogState(null, "")) }
             is CategoryListEvent.OnEditClick ->
-                _state.update { it.copy(dialog = CategoryDialogState(event.category.id, event.category.name)) }
+                _state.update {
+                    it.copy(
+                        dialog = CategoryDialogState(event.category.id, event.category.name, event.category.iconKey)
+                    )
+                }
             is CategoryListEvent.OnDialogNameChange ->
                 _state.update { s -> s.copy(dialog = s.dialog?.copy(name = event.value, error = null)) }
+            is CategoryListEvent.OnDialogIconChange ->
+                _state.update { s -> s.copy(dialog = s.dialog?.copy(iconKey = event.key)) }
             CategoryListEvent.OnDialogSave -> save()
             CategoryListEvent.OnDialogDismiss -> _state.update { it.copy(dialog = null) }
             is CategoryListEvent.OnMoveUp -> move(event.category, -1)
@@ -72,7 +78,7 @@ class CategoryListViewModel(
         if (dialog.saving) return
         _state.update { it.copy(dialog = dialog.copy(saving = true, error = null)) }
         viewModelScope.launch {
-            saveCategory(dialog.id, dialog.name)
+            saveCategory(dialog.id, dialog.name, dialog.iconKey)
                 .onSuccess { _state.update { it.copy(dialog = null) } }
                 .onFailure { e ->
                     val error = (e as? CategoryException)?.error

@@ -7,6 +7,7 @@ sealed interface CategoryListEvent {
     data object OnAddClick : CategoryListEvent
     data class OnEditClick(val category: Category) : CategoryListEvent
     data class OnDialogNameChange(val value: String) : CategoryListEvent
+    data class OnDialogIconChange(val key: String) : CategoryListEvent
     data object OnDialogSave : CategoryListEvent
     data object OnDialogDismiss : CategoryListEvent
     data class OnMoveUp(val category: Category) : CategoryListEvent

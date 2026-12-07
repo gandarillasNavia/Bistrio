@@ -5,6 +5,7 @@ import com.bistrio.app.core.domain.usecase.RequireOnlineUseCase
 import com.bistrio.app.menu.domain.model.Category
 import com.bistrio.app.menu.domain.model.CategoryError
 import com.bistrio.app.menu.domain.model.CategoryException
+import com.bistrio.app.menu.domain.model.CategoryIconKey
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -69,5 +70,38 @@ class SaveCategoryUseCaseTest {
     fun offline_failsWithOfflineException() = runTest {
         val result = useCase(FakeCategoryRepository(), online = false)(null, "Café")
         assertIs<OfflineException>(result.exceptionOrNull())
+    }
+}
+
+class SaveCategoryIconTest {
+    private fun useCase(repo: FakeCategoryRepository) =
+        SaveCategoryUseCase(repo, RequireOnlineUseCase(FakeConnectivity(true)))
+
+    @Test
+    fun theChosenIconIsSaved() = runTest {
+        val repo = FakeCategoryRepository()
+        useCase(repo)(null, "Té", CategoryIconKey.TEA)
+        assertEquals(CategoryIconKey.TEA, repo.saved?.iconKey)
+    }
+
+    @Test
+    fun withoutIcon_theGenericOneIsSaved() = runTest {
+        val repo = FakeCategoryRepository()
+        useCase(repo)(null, "Sándwiches")
+        assertEquals(CategoryIconKey.OTHER, repo.saved?.iconKey)
+    }
+
+    @Test
+    fun anUnknownIconBecomesTheGenericOne() = runTest {
+        val repo = FakeCategoryRepository()
+        useCase(repo)(null, "Sopas", "soup-from-the-future")
+        assertEquals(CategoryIconKey.OTHER, repo.saved?.iconKey)
+    }
+
+    @Test
+    fun everyIconKeyIsUniqueAndKnown() {
+        assertEquals(CategoryIconKey.ALL.size, CategoryIconKey.ALL.toSet().size)
+        CategoryIconKey.ALL.forEach { assertEquals(it, CategoryIconKey.normalize(it)) }
+        assertEquals(CategoryIconKey.OTHER, CategoryIconKey.normalize(null))
     }
 }
