@@ -2,7 +2,7 @@
   "name": "functions",
   "private": true,
   "description": "Cloud Functions de Bistrio",
-  "engines": { "node": "20" },
+  "engines": { "node": "22" },
   "main": "lib/index.js",
   "scripts": {
     "build": "tsc",
