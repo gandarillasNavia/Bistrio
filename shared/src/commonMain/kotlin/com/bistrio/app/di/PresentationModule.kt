@@ -5,6 +5,7 @@ import com.bistrio.app.auth.presentation.viewmodel.RegisterViewModel
 import com.bistrio.app.auth.presentation.viewmodel.SplashViewModel
 import com.bistrio.app.config.presentation.viewmodel.AppUpdateViewModel
 import com.bistrio.app.core.presentation.viewmodel.ConnectivityViewModel
+import com.bistrio.app.home.presentation.viewmodel.DashboardViewModel
 import com.bistrio.app.home.presentation.viewmodel.HomeViewModel
 import com.bistrio.app.menu.presentation.viewmodel.AvailabilityViewModel
 import com.bistrio.app.navigation.PendingOrderLink
@@ -27,6 +28,7 @@ val presentationModule = module {
     viewModel { LoginViewModel(get()) }
     viewModel { SplashViewModel(get()) }
     viewModel { HomeViewModel(get(), get()) }
+    viewModel { DashboardViewModel(get()) }
     viewModel { RegisterViewModel(get()) }
     viewModel { AppUpdateViewModel(get()) }
     viewModel { ConnectivityViewModel(get()) }

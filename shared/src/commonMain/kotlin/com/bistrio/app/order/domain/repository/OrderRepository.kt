@@ -16,5 +16,7 @@ interface OrderRepository {
 
     fun observeActiveOrders(): Flow<List<Order>>
 
+    fun observeOrdersSince(since: Long): Flow<List<Order>>
+
     suspend fun advance(id: String, from: OrderStatus, to: OrderStatus): Result<Unit>
 }

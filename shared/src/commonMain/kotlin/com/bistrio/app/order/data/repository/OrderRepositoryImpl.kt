@@ -61,6 +61,9 @@ class OrderRepositoryImpl(
             groups.flatMap { group -> group.map { (id, dto) -> dto.toDomain(id) } }
         }
 
+    override fun observeOrdersSince(since: Long): Flow<List<Order>> =
+        remote.observeSince(since).map { list -> list.map { (id, dto) -> dto.toDomain(id) } }
+
     override suspend fun advance(id: String, from: OrderStatus, to: OrderStatus): Result<Unit> = suspendResult {
         remote.advance(id, from.name, to.name, auditStamper::forUpdate)
     }

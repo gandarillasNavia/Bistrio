@@ -30,6 +30,10 @@ class OrderRemoteDataSource {
         orders.where { "status" equalTo status }.snapshots
             .map { snapshot -> snapshot.documents.map { it.id to it.data<OrderDto>() } }
 
+    fun observeSince(since: Long): Flow<List<Pair<String, OrderDto>>> =
+        orders.where { "createdAt" greaterThanOrEqualTo since }.snapshots
+            .map { snapshot -> snapshot.documents.map { it.id to it.data<OrderDto>() } }
+
     suspend fun advance(id: String, from: String, to: String, stamp: (Auditable) -> AuditFields) {
         Firebase.firestore.runTransaction {
             val reference = orders.document(id)
