@@ -20,6 +20,6 @@ class AwaitPaymentUseCase(
     }
 
     companion object {
-        const val DEFAULT_INTERVAL_MILLIS = 8_000L
+        const val DEFAULT_INTERVAL_MILLIS = 20_000L
     }
 }
