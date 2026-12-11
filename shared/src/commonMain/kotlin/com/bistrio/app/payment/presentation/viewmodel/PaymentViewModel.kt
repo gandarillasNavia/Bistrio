@@ -10,6 +10,7 @@ import com.bistrio.app.order.domain.usecase.GetOrderUseCase
 import com.bistrio.app.payment.domain.export.QrExporter
 import com.bistrio.app.payment.domain.gateway.PaymentGateway
 import com.bistrio.app.payment.domain.model.PaymentStatus
+import com.bistrio.app.payment.domain.usecase.AwaitPaymentUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,7 +25,8 @@ class PaymentViewModel(
     private val getOrder: GetOrderUseCase,
     private val gateway: PaymentGateway,
     private val requireOnline: RequireOnlineUseCase,
-    private val exporter: QrExporter
+    private val exporter: QrExporter,
+    private val awaitPayment: AwaitPaymentUseCase
 ) : ViewModel() {
     private val _state = MutableStateFlow(PaymentState())
     val state = _state.asStateFlow()
@@ -33,6 +35,7 @@ class PaymentViewModel(
     val effect = _effect.receiveAsFlow()
 
     private var chargeJob: Job? = null
+    private var pollJob: Job? = null
 
     init {
         start()
@@ -50,15 +53,23 @@ class PaymentViewModel(
 
     private fun start() {
         chargeJob?.cancel()
+        pollJob?.cancel()
         _state.update { it.copy(loading = true, error = null, status = PaymentStatus.PENDING) }
         chargeJob = viewModelScope.launch {
             requireOnline().onFailure { return@launch fail(it) }
             val total = loadTotal() ?: return@launch
             val charge = gateway.createCharge(orderId).getOrElse { return@launch fail(it) }
             _state.update { it.copy(loading = false, total = total, charge = charge) }
+            pollJob = viewModelScope.launch {
+                val status = awaitPayment(orderId)
+                _state.update { it.copy(status = status) }
+            }
             gateway.observeStatus(orderId)
                 .catch { fail(it) }
-                .collect { status -> _state.update { it.copy(status = status) } }
+                .collect { status ->
+                    _state.update { it.copy(status = status) }
+                    if (status.isFinal) pollJob?.cancel()
+                }
         }
     }
 

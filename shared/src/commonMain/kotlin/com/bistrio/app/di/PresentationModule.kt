@@ -43,5 +43,5 @@ val presentationModule = module {
     viewModel { CartViewModel(get(), get()) }
     viewModel { OrdersViewModel(get()) }
     viewModel { params -> OrderTrackingViewModel(params.get(), get()) }
-    viewModel { params -> PaymentViewModel(params.get(), get(), get(), get(), get()) }
+    viewModel { params -> PaymentViewModel(params.get(), get(), get(), get(), get(), get()) }
 }
