@@ -33,6 +33,7 @@ import com.bistrio.app.order.domain.usecase.GetOrderUseCase
 import com.bistrio.app.order.domain.usecase.ObserveMyOrdersUseCase
 import com.bistrio.app.order.domain.usecase.ObserveOrderUseCase
 import com.bistrio.app.order.domain.usecase.PlaceOrderUseCase
+import com.bistrio.app.payment.domain.usecase.AwaitPaymentUseCase
 import org.koin.dsl.module
 
 val domainModule = module {
@@ -51,6 +52,7 @@ val domainModule = module {
     factory { ValidateProductUseCase() }
     factory { PlaceOrderUseCase(get(), get()) }
     factory { GetOrderUseCase(get(), get()) }
+    factory { AwaitPaymentUseCase(get(), get()) }
     factory { ObserveOrderUseCase(get()) }
     factory { ObserveMyOrdersUseCase(get()) }
     factory { ObserveAllProductsUseCase(get()) }
