@@ -54,6 +54,8 @@ import com.bistrio.app.resources.home_sign_out
 import com.bistrio.app.resources.home_staff_orders
 import com.bistrio.ds.components.BistrioCard
 import com.bistrio.ds.components.BistrioTopBar
+import com.bistrio.ds.icons.BistrioIcon
+import com.bistrio.ds.icons.BistrioIcons
 import com.bistrio.ds.theme.BistrioTheme
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -102,21 +104,21 @@ fun HomeScreen(
                 NavigationBarItem(
                     selected = true,
                     onClick = {},
-                    icon = {},
+                    icon = { BistrioIcon(BistrioIcons.Home) },
                     label = { Text(stringResource(Res.string.dashboard_nav_home)) }
                 )
                 if (isAdmin) {
                     NavigationBarItem(
                         selected = false,
                         onClick = onOpenProducts,
-                        icon = {},
+                        icon = { BistrioIcon(BistrioIcons.Products) },
                         label = { Text(stringResource(Res.string.dashboard_nav_products)) }
                     )
                 }
                 NavigationBarItem(
                     selected = false,
                     onClick = onOpenOrders,
-                    icon = {},
+                    icon = { BistrioIcon(BistrioIcons.Orders) },
                     label = { Text(stringResource(Res.string.dashboard_nav_orders)) }
                 )
             }
