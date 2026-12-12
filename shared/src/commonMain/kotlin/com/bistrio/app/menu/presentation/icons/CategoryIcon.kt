@@ -1,8 +1,5 @@
 package com.bistrio.app.menu.presentation.icons
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -11,18 +8,20 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.bistrio.app.menu.domain.model.CategoryIconKey
+import com.bistrio.ds.icons.BistrioIcon
+import com.bistrio.ds.icons.BistrioIcons
 
 private val DefaultIconSize = 40.dp
 
 internal fun categoryIconVector(key: String?): ImageVector = when (CategoryIconKey.normalize(key)) {
-    CategoryIconKey.LATTE -> categoryLatteIcon
-    CategoryIconKey.COFFEE -> categoryCoffeeIcon
-    CategoryIconKey.PASTRY -> categoryPastryIcon
-    CategoryIconKey.TEA -> categoryTeaIcon
-    CategoryIconKey.FRAPPE -> categoryFrappeIcon
-    CategoryIconKey.SMOOTHIES -> categorySmoothiesIcon
-    CategoryIconKey.CONFECTIONERY -> categoryConfectioneryIcon
-    else -> categoryOtherIcon
+    CategoryIconKey.LATTE -> BistrioIcons.Latte
+    CategoryIconKey.COFFEE -> BistrioIcons.Coffee
+    CategoryIconKey.PASTRY -> BistrioIcons.Pastry
+    CategoryIconKey.TEA -> BistrioIcons.Tea
+    CategoryIconKey.FRAPPE -> BistrioIcons.Frappe
+    CategoryIconKey.SMOOTHIES -> BistrioIcons.Smoothies
+    CategoryIconKey.CONFECTIONERY -> BistrioIcons.Confectionery
+    else -> BistrioIcons.Other
 }
 
 @Composable
@@ -32,12 +31,10 @@ fun CategoryIcon(
     size: Dp = DefaultIconSize,
     tint: Color = Color.Unspecified
 ) {
-    val vector = categoryIconVector(key)
-    val own = CategoryIconKey.normalize(key) == CategoryIconKey.LATTE
-    if (own) {
-        Image(vector, contentDescription = null, modifier = modifier.size(size))
-    } else {
-        val color = if (tint == Color.Unspecified) MaterialTheme.colorScheme.onSurface else tint
-        Icon(vector, contentDescription = null, modifier = modifier.size(size), tint = color)
-    }
+    BistrioIcon(
+        icon = categoryIconVector(key),
+        modifier = modifier,
+        size = size,
+        tint = if (tint == Color.Unspecified) MaterialTheme.colorScheme.onSurface else tint
+    )
 }
